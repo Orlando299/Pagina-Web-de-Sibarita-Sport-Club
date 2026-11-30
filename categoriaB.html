@@ -1072,6 +1072,7 @@ function rM(){
       inner = `<div style="text-align:center;"><span style="font-size:14px;">⚠️</span><div style="font-size:11px;color:#e67e22;font-weight:bold;margin:5px 0;">SUSPENDIDO</div><div style="font-size:9px;">Motivo: ${r.razon||'Sin especificar'}</div>
       <button onclick="reanudarJuego('${m.id}')" style="background:transparent;border:1px solid var(--primary);color:var(--primary);font-size:10px;padding:3px 10px;border-radius:6px;cursor:pointer;margin-top:4px;font-family:inherit;">▶️ Reanudar</button></div>`;
     } else if(done || forf){
+      // 1. Agregamos el botón de editar (✏️) al lado del botón de borrar (✕)
       inner = `<div style="display:flex;align-items:center;gap:5px;justify-content:center;">
         <span class="ss ${wA?'':'l'}">${r.scoreA}</span>
         <span class="sep">—</span>
@@ -1079,20 +1080,29 @@ function rM(){
       </div>${forf?'<div style="font-size:9px;color:#c0392b;text-align:center;">FORFEIT</div>':''}
       <div style="text-align:center;margin-top:4px;">
         <span class="rtag done">✓ Final</span>
+        <button onclick="editarResultado('${m.id}')" style="background:transparent;border:none;color:var(--primary);font-size:12px;cursor:pointer;margin-left:5px;" title="Editar resultado">✏️</button>
         <button onclick="borrarResultado('${m.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;">✕</button>
       </div>
       <button class="stats-btn" onclick="openStatsModal('${m.id}')">📊 Registrar Estadísticas</button>
       ${mv ? `<div class="mvp-box"><span>🏅</span><div><div class="mvp-lbl">Jugador del Partido</div><div class="mvp-name">${mv.name}</div><div class="mvp-detail">${mv.team}${mv.efec?' · '+mv.efec+'%':''}</div></div></div>` : ''}`;
     } else {
+      // Si el partido estaba siendo editado, precargamos los valores anteriores
+      const prevA = m.prevA !== undefined ? m.prevA : '';
+      const prevB = m.prevB !== undefined ? m.prevB : '';
+      
       inner = `<div style="font-size:14px;text-align:center;">🎯</div>
         <div class="srow">
-          <input class="sinp" id="sA${m.id}" type="number" min="0" max="20" placeholder="0">
+          <input class="sinp" id="sA${m.id}" type="number" min="0" max="20" placeholder="0" value="${prevA}">
           <span class="sep">—</span>
-          <input class="sinp" id="sB${m.id}" type="number" min="0" max="20" placeholder="0">
+          <input class="sinp" id="sB${m.id}" type="number" min="0" max="20" placeholder="0" value="${prevB}">
         </div>
         <button class="sbtn" onclick="guardarResultado('${m.id}')">💾 Guardar</button>
         <button class="fbtn" onclick="forfeitResultado('${m.id}')">⚠️ Forfeit/WO</button>
         <button class="fbtn" style="border-color:#e67e2255;color:#e67e22;" onclick="suspenderJuego('${m.id}')">⏸️ Suspender</button>`;
+      
+      // Limpiamos los valores temporales después de dibujarlos
+      delete m.prevA;
+      delete m.prevB;
     }
 
     let estadoTag = '';
@@ -1123,6 +1133,27 @@ function guardarResultado(id){
   rM(); rSt();
   alert('✅ Resultado guardado');
 }
+
+function editarResultado(id) {
+  const pass = prompt('🔐 Contraseña de organizador:');
+  if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+  
+  const match = MATCHES.find(m => m.id === id);
+  const r = R[id];
+  
+  if (match && r) {
+    // 1. Guardamos los goles actuales en propiedades temporales del partido
+    match.prevA = r.scoreA;
+    match.prevB = r.scoreB;
+    
+    // 2. Borramos el resultado de la memoria local (NO de Firebase)
+    delete R[id];
+    
+    // 3. Refrescamos la lista. Como ya no hay resultado en R, 
+    //    el partido volverá a mostrar los inputs con los valores previos.
+    rM();
+  }
+}  
 
 function borrarResultado(id){
   const pass = prompt('🔐 Contraseña de organizador:');
