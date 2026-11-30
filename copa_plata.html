@@ -211,16 +211,15 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
   // PARTIDOS DE LA COPA DE PLATA (Prefijo PL-)
   // ============================================================
   const MATCHES_PLATA = [
-    // Semana 1
+    // ===== SEMANA 1 =====
     { id: "PL-M-03", c: "Masculino", g: "PL", w: "PL-S1", a: "Los Parranderos", b: "Ingenieros", d: "20/11/2026", h: "6:00pm", f: "Cancha 3" },
     { id: "PL-F-01", c: "Femenino",  g: "PL", w: "PL-S1", a: "Condimentos Neidimar", b: "Matisse Spa", d: "20/11/2026", h: "8:30pm", f: "Cancha 1" },
     { id: "PL-F-02", c: "Femenino",  g: "PL", w: "PL-S1", a: "Atrevidas", b: "Sabaneta", d: "21/11/2026", h: "6:00pm", f: "Cancha 2" },
     { id: "PL-F-03", c: "Femenino",  g: "PL", w: "PL-S1", a: "Matisse Spa", b: "Taferca", d: "21/11/2026", h: "8:30pm", f: "Cancha 3" },
     { id: "PL-F-04", c: "Femenino",  g: "PL", w: "PL-S1", a: "Saboga", b: "The Dolls", d: "22/11/2026", h: "4:00pm", f: "Cancha 1" },
     { id: "PL-M-04", c: "Masculino", g: "PL", w: "PL-S1", a: "Agroserviportuguesa", b: "Corpoelec 2", d: "22/11/2026", h: "6:00pm", f: "Cancha 2" },
-    { id: "PL-F-13", c: "Femenino",  g: "PL", w: "PL-S1", a: "Sabaneta", b: "Taferca", d: "21/12/2026", h: "8:30pm", f: "Cancha 4" },
     
-    // Semana 2
+    // ===== SEMANA 2 =====
     { id: "PL-F-05", c: "Femenino",  g: "PL", w: "PL-S2", a: "The Dolls", b: "Atrevidas", d: "25/11/2026", h: "8:30pm", f: "Cancha 1" },
     { id: "PL-F-06", c: "Femenino",  g: "PL", w: "PL-S2", a: "Taferca", b: "Saboga", d: "25/11/2026", h: "8:30pm", f: "Cancha 2" },
     { id: "PL-F-07", c: "Femenino",  g: "PL", w: "PL-S2", a: "Taferca", b: "Condimentos Neidimar", d: "26/11/2026", h: "6:00pm", f: "Cancha 3" },
@@ -233,9 +232,30 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "PL-M-13", c: "Masculino", g: "PL", w: "PL-S2", a: "Agroserviportuguesa", b: "Ingenieros", d: "27/12/2026", h: "6:00pm", f: "Cancha 4" },
     { id: "PL-M-14", c: "Masculino", g: "PL", w: "PL-S2", a: "Chumacera", b: "Team Suárez", d: "27/12/2026", h: "8:00pm", f: "Cancha 4" },
     
-    // Semana 3
+    // ===== SEMANA 3 (Cierre de ronda regular) =====
     { id: "PL-F-11", c: "Femenino",  g: "PL", w: "PL-S3", a: "Saboga", b: "Atrevidas", d: "02/12/2026", h: "8:30pm", f: "Cancha 1" },
-    { id: "PL-F-12", c: "Femenino",  g: "PL", w: "PL-S3", a: "Atrevidas", b: "Taferca", d: "03/12/2026", h: "8:30pm", f: "Cancha 3" }
+    { id: "PL-F-12", c: "Femenino",  g: "PL", w: "PL-S3", a: "Atrevidas", b: "Taferca", d: "03/12/2026", h: "8:30pm", f: "Cancha 3" },
+    { id: "PL-F-13", c: "Femenino",  g: "PL", w: "PL-S3", a: "Sabaneta", b: "Taferca", d: "21/12/2026", h: "8:30pm", f: "Cancha 4" },
+
+    // Partidos Masculinos Faltantes (02 al 04 de Dic)
+    { id: "PL-M-15", c: "Masculino", g: "PL", w: "PL-S3", a: "Agroserviportuguesa", b: "Chumacera", d: "02/12/2026", h: "6:00pm", f: "Cancha 4" },
+    { id: "PL-M-16", c: "Masculino", g: "PL", w: "PL-S3", a: "Agroserviportuguesa", b: "Team Suárez", d: "02/12/2026", h: "8:00pm", f: "Cancha 4" },
+    { id: "PL-M-17", c: "Masculino", g: "PL", w: "PL-S3", a: "Corpoelec 2", b: "Chumacera", d: "03/12/2026", h: "6:00pm", f: "Cancha 4" },
+    { id: "PL-M-18", c: "Masculino", g: "PL", w: "PL-S3", a: "Corpoelec 2", b: "Ingenieros", d: "03/12/2026", h: "8:00pm", f: "Cancha 4" },
+    { id: "PL-M-19", c: "Masculino", g: "PL", w: "PL-S3", a: "Ingenieros", b: "Chumacera", d: "04/12/2026", h: "6:00pm", f: "Cancha 4" },
+    { id: "PL-M-20", c: "Masculino", g: "PL", w: "PL-S3", a: "Ingenieros", b: "Team Suárez", d: "04/12/2026", h: "8:00pm", f: "Cancha 4" },
+    { id: "PL-M-21", c: "Masculino", g: "PL", w: "PL-S3", a: "Los Parranderos", b: "Team Suárez", d: "04/12/2026", h: "6:00pm", f: "Cancha 3" },
+    { id: "PL-M-22", c: "Masculino", g: "PL", w: "PL-S3", a: "Los Parranderos", b: "Corpoelec 2", d: "04/12/2026", h: "8:00pm", f: "Cancha 3" },
+
+    // Partidos Femeninos Faltantes (05 al 07 de Dic)
+    { id: "PL-F-14", c: "Femenino",  g: "PL", w: "PL-S3", a: "The Dolls", b: "Taferca", d: "05/12/2026", h: "6:00pm", f: "Cancha 1" },
+    { id: "PL-F-15", c: "Femenino",  g: "PL", w: "PL-S3", a: "Sabaneta", b: "Saboga", d: "05/12/2026", h: "8:00pm", f: "Cancha 1" },
+    { id: "PL-F-16", c: "Femenino",  g: "PL", w: "PL-S3", a: "Condimentos Neidimar", b: "Atrevidas", d: "06/12/2026", h: "4:00pm", f: "Cancha 2" },
+    { id: "PL-F-17", c: "Femenino",  g: "PL", w: "PL-S3", a: "The Dolls", b: "Matisse Spa", d: "06/12/2026", h: "6:00pm", f: "Cancha 1" },
+    { id: "PL-F-18", c: "Femenino",  g: "PL", w: "PL-S3", a: "Condimentos Neidimar", b: "Saboga", d: "07/12/2026", h: "6:00pm", f: "Cancha 2" },
+    { id: "PL-F-19", c: "Femenino",  g: "PL", w: "PL-S3", a: "Matisse Spa", b: "Atrevidas", d: "07/12/2026", h: "8:00pm", f: "Cancha 1" },
+    { id: "PL-F-20", c: "Femenino",  g: "PL", w: "PL-S3", a: "Sabaneta", b: "The Dolls", d: "07/12/2026", h: "6:00pm", f: "Cancha 1" },
+    { id: "PL-F-21", c: "Femenino",  g: "PL", w: "PL-S3", a: "Taferca", b: "Saboga", d: "07/12/2026", h: "8:00pm", f: "Cancha 2" }
   ];
 
   let R = {}; 
