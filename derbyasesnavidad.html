@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Derby de los Ases · Copa Navidad Categoría B | Sibarita Sport Club</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- Librerías para el PDF (jsPDF + autoTable) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<!-- Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
   import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
@@ -29,10 +32,7 @@
         if (data.torneo === "navidad" && data.categoria === "B") res[d.id] = data;
       });
       return res;
-    } catch(e) {
-      console.error("Error cargando estadisticasPorPartido:", e);
-      return {};
-    }
+    } catch(e) { console.error(e); return {}; }
   };
   window.__cargarStatsAcum = async function() {
     try {
@@ -45,7 +45,6 @@
       return res;
     } catch(e) { return {}; }
   };
-  console.log("✅ Firebase Derby inicializado");
 </script>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Roboto, Arial, sans-serif; }
@@ -58,11 +57,12 @@ body { background:#f4f6f9; padding:20px; display:flex; flex-direction:column; al
 .header h1 small { font-size:14px; font-weight:400; color:#64748b; display:block; }
 
 .derby-intro { background:#fefce8; border-left:6px solid #eab308; padding:14px 18px; border-radius:10px; margin-bottom:25px; font-size:14px; line-height:1.6; color:#1e293b; }
-.derby-intro strong { color:#0f172a; }
 .badge-derby { display:inline-block; background:#dcfce7; color:#166534; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
 .badge-reserva { display:inline-block; background:#fef9c3; color:#854d0e; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
 
-.section-title { font-size:20px; font-weight:600; padding:8px 16px; border-radius:10px; display:inline-block; margin:25px 0 12px 0; }
+/* SECCIONES CON SUS TÍTULOS */
+.seccion-derby { margin-bottom:30px; page-break-inside:avoid; }
+.section-title { font-size:20px; font-weight:600; padding:8px 16px; border-radius:10px; display:inline-block; margin-bottom:12px; }
 .section-title.arrime { background:#dbeafe; color:#1e4a7a; }
 .section-title.boche { background:#fef3c7; color:#92400e; }
 
@@ -72,9 +72,7 @@ thead th { padding:10px 6px; text-align:left; font-weight:700; color:#fff; font-
 .table-arrime thead th { background:#2563eb; }
 .table-boche thead th { background:#d97706; }
 .table-arrime tbody tr:nth-child(even) { background:#f8faff; }
-.table-arrime tbody tr:nth-child(odd) { background:#fff; }
 .table-boche tbody tr:nth-child(even) { background:#fffbee; }
-.table-boche tbody tr:nth-child(odd) { background:#fff; }
 td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 .grupo-badge { display:inline-block; background:#e2e8f0; color:#1e293b; font-weight:700; padding:0 10px; border-radius:30px; font-size:11px; }
 .equipo-nombre { font-weight:600; color:#0f172a; white-space:nowrap; }
@@ -95,7 +93,7 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 .tag-derby { background:#22c55e; color:#fff; }
 .tag-reserva { background:#eab308; color:#fff; }
 
-.btn-pdf { display:inline-flex; align-items:center; gap:10px; background:#0f172a; color:#fff; border:none; padding:12px 30px; border-radius:60px; font-size:15px; font-weight:600; cursor:pointer; margin-top:30px; transition:0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.btn-pdf { display:inline-flex; align-items:center; gap:10px; background:#0f172a; color:#fff; border:none; padding:12px 30px; border-radius:60px; font-size:15px; font-weight:600; cursor:pointer; margin-top:20px; transition:0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
 .btn-pdf:hover { background:#1e293b; transform:scale(1.02); }
 .btn-pdf svg { width:18px; height:18px; fill:currentColor; }
 .btn-pdf:disabled { opacity:.5; cursor:wait; }
@@ -107,12 +105,11 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 .footer-nota { margin-top:18px; font-size:12px; color:#94a3b8; text-align:center; border-top:1px solid #e2e8f0; padding-top:15px; line-height:1.7; }
 .leyenda { display:inline-block; background:#fef3c7; padding:0 10px; border-radius:30px; color:#b45309; font-weight:500; font-style:italic; }
 
-@media print { body { background:#fff; padding:10px; } .btn-pdf { display:none; } }
 @media (max-width:700px) { .container { padding:12px; } td, th { padding:6px 4px; font-size:9px; } .header h1 { font-size:18px; } .derby-intro { font-size:12px; } }
 </style>
 </head>
 <body>
-<div class="container" id="contenido-pdf">
+<div class="container" id="contenido-web">
 
   <div class="header">
     <img src="https://i.imgur.com/HbKo42m.png" alt="Sibarita Sport Club" onerror="this.style.display='none'">
@@ -130,29 +127,36 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 
   <div id="derby-loading" class="loading-box">
     <div class="spinner"></div>
-    <div>Cargando estadísticas desde Firebase...</div>
+    <div>Cargando estadísticas...</div>
   </div>
 
   <div id="derby-contenido" style="display:none;">
-    <div class="section-title arrime">📊 Arrimes</div>
-    <div class="table-wrapper">
-      <table class="table-arrime" id="tabla-arrimes">
-        <thead><tr><th>Grupo</th><th>Equipo</th><th>1er Mejor 🏅</th><th>2do Mejor 🏅</th><th>3er Mejor 📋</th></tr></thead>
-        <tbody id="tbody-arrimes"></tbody>
-      </table>
+    
+    <!-- SECCIÓN ARRIMES -->
+    <div class="seccion-derby">
+      <div class="section-title arrime">📊 Arrimes</div>
+      <div class="table-wrapper">
+        <table class="table-arrime" id="tabla-arrimes">
+          <thead><tr><th>Grupo</th><th>Equipo</th><th>1er Mejor 🏅</th><th>2do Mejor 🏅</th><th>3er Mejor 📋</th></tr></thead>
+          <tbody id="tbody-arrimes"></tbody>
+        </table>
+      </div>
     </div>
 
-    <div class="section-title boche">🎯 Boches</div>
-    <div class="table-wrapper">
-      <table class="table-boche" id="tabla-boches">
-        <thead><tr><th>Grupo</th><th>Equipo</th><th>1er Mejor 🏅</th><th>2do Mejor 🏅</th><th>3er Mejor 📋</th></tr></thead>
-        <tbody id="tbody-boches"></tbody>
-      </table>
+    <!-- SECCIÓN BOCHES -->
+    <div class="seccion-derby">
+      <div class="section-title boche">🎯 Boches</div>
+      <div class="table-wrapper">
+        <table class="table-boche" id="tabla-boches">
+          <thead><tr><th>Grupo</th><th>Equipo</th><th>1er Mejor 🏅</th><th>2do Mejor 🏅</th><th>3er Mejor 📋</th></tr></thead>
+          <tbody id="tbody-boches"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="footer-nota">
       ⚡ Mínimo de <strong>50 intentos</strong> para considerar estadística consistente.
-      <span class="leyenda">Texto en ámbar cursiva</span> = menos de 50 intentos (incluida para completar el Top 3).
+      <span class="leyenda">Texto en ámbar cursiva</span> = menos de 50 intentos.
       🏅 <strong>Convocados</strong> = Top 1 y Top 2 participan en el Derby de los Ases.
       📋 <strong>Reserva</strong> = Top 3 (reconocimiento y suplencia).
     </div>
@@ -160,15 +164,14 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
     <div style="text-align:center;">
       <button class="btn-pdf" id="btn-pdf">
         <svg viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
-        Descargar PDF (Derby de los Ases)
+        Descargar PDF
       </button>
     </div>
   </div>
-
 </div>
 
 <script>
-// ==================== DATOS DE EQUIPOS FEMENINOS ====================
+// ==================== DATOS DE EQUIPOS ====================
 const TEAMS = [
   {n:"The Dolls", c:"Femenino", g:"G1", p:["Erika Perez Ramones","Aldana Cilia","Juliana Lopez","Deysi Guedez","Saydimar Pipitone","Salazar Yumaira","Ana Katiuska Parra","Maria Castellanos","Ana Silva"]},
   {n:"Corpoelec", c:"Femenino", g:"G1", p:["Nitza Zabaleta","Yuly Alvarez","Yunibel Rodriguez","Denny Cesar","Yacelis Timaure","Dione Cesar","Adela Guedez"]},
@@ -193,14 +196,12 @@ const TEAMS = [
 
 // ==================== LÓGICA ====================
 const MIN_INTENTOS = 50;
-let STATS = {}; // clave "Equipo|Jugadora" -> {arr_b, total_arr, boc_b, total_boc}
+let STATS = {};
 
-// Suma acumulada por jugadora desde estadisticasPorPartido
 function acumularStats(porPartido) {
   const acc = {};
   Object.keys(porPartido).forEach(partidoId => {
     const data = porPartido[partidoId];
-    // data puede ser {jugadores: [{equipo, nombre, arr_b, total_arr, boc_b, total_boc}, ...]}
     const jugadores = data.jugadores || data.players || [];
     if (!Array.isArray(jugadores)) return;
     jugadores.forEach(j => {
@@ -216,15 +217,11 @@ function acumularStats(porPartido) {
   return acc;
 }
 
-// Top 3 por disciplina (CORREGIDO: respeta mínimo de 50 para CONV)
 function top3(lista, campoPct, campoTotal) {
   const conDatos = lista.filter(j => j[campoTotal] > 0);
-  
-  // Separar en dos grupos: los que cumplen el mínimo y los que no
   const cumplen = conDatos.filter(j => j[campoTotal] >= MIN_INTENTOS);
   const noCumplen = conDatos.filter(j => j[campoTotal] < MIN_INTENTOS);
   
-  // Ordenar cada grupo por % descendente (desempate por intentos)
   const ordenar = (arr) => arr.sort((a,b) => {
     if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
     return b[campoTotal] - a[campoTotal];
@@ -233,11 +230,9 @@ function top3(lista, campoPct, campoTotal) {
   ordenar(cumplen);
   ordenar(noCumplen);
   
-  // Juntar: primero los que cumplen (van a CONV), luego los que no (van a RES)
   return [...cumplen, ...noCumplen].slice(0, 3);
 }
 
-// Agrupa STATS por equipo
 function agruparPorEquipo() {
   const porEquipo = {};
   Object.keys(STATS).forEach(k => {
@@ -260,8 +255,9 @@ function agruparPorEquipo() {
   return porEquipo;
 }
 
-// Renderiza una tabla (arrime o boche)
-function renderTabla(disciplina) {
+let DATOS_PROCESADOS = { arr: [], boc: [] }; // Guardamos los datos limpios para el PDF
+
+function procesarTabla(disciplina) {
   const esArr = disciplina === 'arr';
   const cPct = esArr ? 'arrPct' : 'bocPct';
   const cB   = esArr ? 'arrB'   : 'bocB';
@@ -270,13 +266,13 @@ function renderTabla(disciplina) {
   const porEquipo = agruparPorEquipo();
 
   const equiposFem = TEAMS.filter(t => t.c === 'Femenino');
-  // Ordenar: primero por grupo, luego por nombre
   equiposFem.sort((a,b) => {
     if (a.g !== b.g) return a.g.localeCompare(b.g);
     return a.n.localeCompare(b.n);
   });
 
   let html = '';
+  let datosPDF = [];
   let conDatos = 0;
 
   equiposFem.forEach(t => {
@@ -285,106 +281,175 @@ function renderTabla(disciplina) {
     if (t3.length === 0) return;
     conDatos++;
 
+    let filaPDF = { grupo: t.g.replace('G',''), equipo: t.n, c1: '', c2: '', c3: '' };
+
     const celdas = [0,1,2].map(i => {
       const j = t3[i];
-      if (!j) return `<td style="color:#cbd5e1;font-size:10px;">—</td>`;
+      if (!j) {
+        filaPDF['c'+(i+1)] = '—';
+        return `<td style="color:#cbd5e1;font-size:10px;">—</td>`;
+      }
       const pct = j[cPct].toFixed(0);
       const bajo = j[cT] < MIN_INTENTOS;
       const esConv = i < 2;
       const clase = esConv ? 'convocado' : 'reserva';
-      const tag = esConv
-        ? '<span class="tag tag-derby">CONV</span>'
-        : '<span class="tag tag-reserva">RES</span>';
+      const tag = esConv ? 'CONV' : 'RES';
+      
+      // Texto plano para el PDF
+      filaPDF['c'+(i+1)] = `${tag} ${j.jugadora} ${pct}% (${j[cB]}/${j[cT]})`;
+      
       return `<td class="${clase} ${bajo ? 'bajo-minimo' : ''}">
-        ${tag} <span class="jugador">${j.jugadora}</span>
+        <span class="tag ${esConv ? 'tag-derby' : 'tag-reserva'}">${tag}</span> 
+        <span class="jugador">${j.jugadora}</span>
         <span class="porcentaje">${pct}%</span>
         <span style="font-size:9px;color:#94a3b8;">(${j[cB]}/${j[cT]})</span>
       </td>`;
     }).join('');
 
-    const grupoLetra = t.g.replace('G','');
+    datosPDF.push(filaPDF);
     html += `<tr>
-      <td><span class="grupo-badge">${grupoLetra}</span></td>
+      <td><span class="grupo-badge">${t.g.replace('G','')}</span></td>
       <td class="equipo-nombre">${t.n}</td>
       ${celdas}
     </tr>`;
   });
 
   if (conDatos === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#94a3b8;font-size:13px;">⏳ No hay estadísticas registradas para ${esArr ? 'arrimes' : 'boches'} todavía.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#94a3b8;font-size:13px;">⏳ No hay estadísticas registradas.</td></tr>`;
   } else {
     tbody.innerHTML = html;
   }
+  
+  DATOS_PROCESADOS[disciplina] = datosPDF;
 }
 
 function renderTodo() {
-  renderTabla('arr');
-  renderTabla('boc');
+  procesarTabla('arr');
+  procesarTabla('boc');
 }
 
 // ==================== CARGA INICIAL ====================
 async function init() {
   try {
-    // 1) Intentar cargar acumuladas
     let stats = {};
     if (typeof window.__cargarStatsAcum === 'function') {
       const acum = await window.__cargarStatsAcum();
       if (acum && Object.keys(acum).length > 0) {
-        // Si ya vienen con claves Equipo|Jugadora listas
         Object.keys(acum).forEach(k => {
           const d = acum[k];
           if (d.arr_b !== undefined || d.total_arr !== undefined) {
-            stats[k] = {
-              arr_b: d.arr_b || 0, total_arr: d.total_arr || 0,
-              boc_b: d.boc_b || 0, total_boc: d.total_boc || 0
-            };
+            stats[k] = { arr_b: d.arr_b || 0, total_arr: d.total_arr || 0, boc_b: d.boc_b || 0, total_boc: d.total_boc || 0 };
           }
         });
       }
     }
-    // 2) Si no hay acumuladas, sumar desde estadisticasPorPartido
     if (Object.keys(stats).length === 0 && typeof window.__cargarStats === 'function') {
       const porPartido = await window.__cargarStats();
       stats = acumularStats(porPartido);
     }
 
     STATS = stats;
-    console.log('📊 Stats cargadas:', Object.keys(STATS).length, 'jugadoras');
-
     document.getElementById('derby-loading').style.display = 'none';
     document.getElementById('derby-contenido').style.display = 'block';
     renderTodo();
   } catch(e) {
-    console.error(e);
-    document.getElementById('derby-loading').innerHTML = '<div style="color:#dc2626;">⚠️ Error cargando estadísticas. Revisa la consola.</div>';
+    document.getElementById('derby-loading').innerHTML = '<div style="color:#dc2626;">⚠️ Error cargando estadísticas.</div>';
   }
 }
-
-// Esperar a que Firebase esté listo
 function esperarFirebase() {
   if (typeof window.__cargarStats === 'function') { init(); }
   else { setTimeout(esperarFirebase, 200); }
 }
 esperarFirebase();
 
-// ==================== PDF ====================
+// ==================== PDF CON JSPDF + AUTOTABLE ====================
 document.getElementById('btn-pdf').addEventListener('click', function() {
   const btn = this;
   btn.disabled = true;
-  btn.textContent = 'Generando PDF...';
-  const element = document.getElementById('contenido-pdf');
-  const opt = {
-    margin: [0.4, 0.4, 0.5, 0.4],
-    filename: 'derby_ases_copa_navidad_femenino.pdf',
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
-    jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' },
-    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+  btn.innerHTML = 'Generando PDF...';
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  
+  // Configuración de estilos
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let yPos = 15;
+
+  // Título principal
+  doc.setFontSize(18);
+  doc.setTextColor(15, 23, 42); // #0f172a
+  doc.text('🏆 Derby de los Ases', 14, yPos);
+  yPos += 6;
+  
+  doc.setFontSize(10);
+  doc.setTextColor(100, 116, 139); // #64748b
+  doc.text('Copa Navidad 2026 · Categoría B · Femenino', 14, yPos);
+  yPos += 8;
+
+  // Intro
+  doc.setFontSize(8);
+  doc.setTextColor(30, 41, 59); // #1e293b
+  const introText = doc.splitTextToSize('Mínimo de 50 intentos para considerar estadística consistente. Solo los 2 primeros (CONV) participan en el Derby. El 3ro (RES) es reserva. Texto en ámbar cursiva = menos de 50 intentos.', pageWidth - 28);
+  doc.text(introText, 14, yPos);
+  yPos += (introText.length * 4) + 4;
+
+  // Función auxiliar para dibujar tabla
+  const dibujarTabla = (titulo, datos, colorHeader) => {
+    // Si no cabe, nueva página
+    if (yPos > 170) { doc.addPage(); yPos = 15; }
+
+    // Título de la sección
+    doc.setFillColor(...colorHeader);
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(12);
+    doc.rect(14, yPos, pageWidth - 28, 8, 'F');
+    doc.text(titulo, 16, yPos + 5.5);
+    yPos += 12;
+
+    // AutoTable
+    doc.autoTable({
+      startY: yPos,
+      head: [['Grupo', 'Equipo', '1er Mejor 🏅', '2do Mejor 🏅', '3er Mejor 📋']],
+      body: datos.map(d => [d.grupo, d.equipo, d.c1, d.c2, d.c3]),
+      theme: 'grid',
+      styles: { fontSize: 7, cellPadding: 2, textColor: [15, 23, 42] },
+      headStyles: { fillColor: colorHeader, textColor: [255, 255, 255], fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      columnStyles: {
+        0: { cellWidth: 15, halign: 'center' },
+        1: { cellWidth: 45, fontStyle: 'bold' },
+        2: { cellWidth: 65 },
+        3: { cellWidth: 65 },
+        4: { cellWidth: 65 }
+      },
+      didParseCell: function(data) {
+        if (data.section === 'body' && data.column.index >= 2) {
+          const text = data.cell.raw;
+          if (typeof text === 'string') {
+            if (text.includes('CONV')) {
+              data.cell.styles.fillColor = [240, 253, 244]; // Verde claro
+              data.cell.styles.textColor = [20, 83, 45]; // Verde oscuro
+            } else if (text.includes('RES')) {
+              data.cell.styles.fillColor = [254, 252, 232]; // Ámbar claro
+              data.cell.styles.textColor = [113, 63, 18]; // Ámbar oscuro
+            }
+          }
+        }
+      }
+    });
+
+    yPos = doc.lastAutoTable.finalY + 10;
   };
-  html2pdf().set(opt).from(element).save().then(() => {
-    btn.disabled = false;
-    btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg> Descargar PDF (Derby de los Ases)';
-  });
+
+  // Dibujar tablas
+  dibujarTabla('📊 ARRIMES', DATOS_PROCESADOS.arr, [37, 99, 235]); // Azul
+  dibujarTabla('🎯 BOCHES', DATOS_PROCESADOS.boc, [217, 119, 6]); // Naranja
+
+  // Guardar
+  doc.save('derby_ases_copa_navidad_femenino.pdf');
+  
+  btn.disabled = false;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg> Descargar PDF';
 });
 </script>
 </body>
