@@ -216,14 +216,25 @@ function acumularStats(porPartido) {
   return acc;
 }
 
-// Top 3 por disciplina
+// Top 3 por disciplina (CORREGIDO: respeta mínimo de 50 para CONV)
 function top3(lista, campoPct, campoTotal) {
   const conDatos = lista.filter(j => j[campoTotal] > 0);
-  conDatos.sort((a,b) => {
+  
+  // Separar en dos grupos: los que cumplen el mínimo y los que no
+  const cumplen = conDatos.filter(j => j[campoTotal] >= MIN_INTENTOS);
+  const noCumplen = conDatos.filter(j => j[campoTotal] < MIN_INTENTOS);
+  
+  // Ordenar cada grupo por % descendente (desempate por intentos)
+  const ordenar = (arr) => arr.sort((a,b) => {
     if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
     return b[campoTotal] - a[campoTotal];
   });
-  return conDatos.slice(0, 3);
+  
+  ordenar(cumplen);
+  ordenar(noCumplen);
+  
+  // Juntar: primero los que cumplen (van a CONV), luego los que no (van a RES)
+  return [...cumplen, ...noCumplen].slice(0, 3);
 }
 
 // Agrupa STATS por equipo
