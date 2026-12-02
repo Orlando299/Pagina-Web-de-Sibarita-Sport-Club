@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derby de los Ases · Copa Navidad Categoría B | Sibarita Sport Club</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDXIPkeLn5oVn_q-NO1Xm7tc9E6MPfU-cU",
+    authDomain: "sibarita-torneo-bolas-criollas.firebaseapp.com",
+    projectId: "sibarita-torneo-bolas-criollas",
+    storageBucket: "sibarita-torneo-bolas-criollas.firebasestorage.app",
+    messagingSenderId: "466460618853",
+    appId: "1:466460618853:web:52660cd99bba610d6e568c"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.__cargarStats = async function() {
+    try {
+      const snap = await getDocs(collection(db, "estadisticasPorPartido"));
+      const res = {};
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.torneo === "navidad" && data.categoria === "B") res[d.id] = data;
+      });
+      return res;
+    } catch(e) {
+      console.error("Error cargando estadisticasPorPartido:", e);
+      return {};
+    }
+  };
+  window.__cargarStatsAcum = async function() {
+    try {
+      const snap = await getDocs(collection(db, "estadisticas"));
+      const res = {};
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.torneo === "navidad" && data.categoria === "B") res[d.id] = data;
+      });
+      return res;
+    } catch(e) { return {}; }
+  };
+  console.log("✅ Firebase Derby inicializado");
+</script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Roboto, Arial, sans-serif; }
+body { background:#f4f6f9; padding:20px; display:flex; flex-direction:column; align-items:center; }
+.container { max-width:1100px; width:100%; background:#fff; border-radius:20px; padding:25px 20px; box-shadow:0 8px 25px rgba(0,0,0,0.1); }
+
+.header { display:flex; align-items:center; gap:20px; margin-bottom:18px; border-bottom:3px solid #facc15; padding-bottom:15px; flex-wrap:wrap; }
+.header img { height:65px; max-width:180px; object-fit:contain; }
+.header h1 { font-size:24px; font-weight:700; color:#0f172a; margin:0; }
+.header h1 small { font-size:14px; font-weight:400; color:#64748b; display:block; }
+
+.derby-intro { background:#fefce8; border-left:6px solid #eab308; padding:14px 18px; border-radius:10px; margin-bottom:25px; font-size:14px; line-height:1.6; color:#1e293b; }
+.derby-intro strong { color:#0f172a; }
+.badge-derby { display:inline-block; background:#dcfce7; color:#166534; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
+.badge-reserva { display:inline-block; background:#fef9c3; color:#854d0e; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
+
+.section-title { font-size:20px; font-weight:600; padding:8px 16px; border-radius:10px; display:inline-block; margin:25px 0 12px 0; }
+.section-title.arrime { background:#dbeafe; color:#1e4a7a; }
+.section-title.boche { background:#fef3c7; color:#92400e; }
+
+.table-wrapper { overflow-x:auto; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
+table { width:100%; border-collapse:collapse; font-size:10.5px; min-width:700px; }
+thead th { padding:10px 6px; text-align:left; font-weight:700; color:#fff; font-size:11px; white-space:nowrap; }
+.table-arrime thead th { background:#2563eb; }
+.table-boche thead th { background:#d97706; }
+.table-arrime tbody tr:nth-child(even) { background:#f8faff; }
+.table-arrime tbody tr:nth-child(odd) { background:#fff; }
+.table-boche tbody tr:nth-child(even) { background:#fffbee; }
+.table-boche tbody tr:nth-child(odd) { background:#fff; }
+td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
+.grupo-badge { display:inline-block; background:#e2e8f0; color:#1e293b; font-weight:700; padding:0 10px; border-radius:30px; font-size:11px; }
+.equipo-nombre { font-weight:600; color:#0f172a; white-space:nowrap; }
+
+.convocado { background-color:#f0fdf4 !important; border-left:3px solid #22c55e; }
+.convocado .jugador { font-weight:600; color:#14532d; }
+.reserva { background-color:#fefce8 !important; border-left:3px solid #eab308; }
+.reserva .jugador { font-weight:500; color:#713f12; }
+.bajo-minimo { color:#b45309 !important; font-style:italic; }
+.bajo-minimo .porcentaje { color:#b45309 !important; }
+
+.jugador { font-weight:400; color:#1e293b; white-space:nowrap; }
+.porcentaje { font-weight:600; }
+.table-arrime .porcentaje { color:#1e4a7a; }
+.table-boche .porcentaje { color:#92400e; }
+
+.tag { font-size:9px; font-weight:700; padding:1px 8px; border-radius:30px; margin-left:4px; display:inline-block; }
+.tag-derby { background:#22c55e; color:#fff; }
+.tag-reserva { background:#eab308; color:#fff; }
+
+.btn-pdf { display:inline-flex; align-items:center; gap:10px; background:#0f172a; color:#fff; border:none; padding:12px 30px; border-radius:60px; font-size:15px; font-weight:600; cursor:pointer; margin-top:30px; transition:0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.btn-pdf:hover { background:#1e293b; transform:scale(1.02); }
+.btn-pdf svg { width:18px; height:18px; fill:currentColor; }
+.btn-pdf:disabled { opacity:.5; cursor:wait; }
+
+.loading-box { text-align:center; padding:40px 20px; color:#64748b; font-size:14px; }
+.spinner { display:inline-block; width:36px; height:36px; border:4px solid #e2e8f0; border-top-color:#2563eb; border-radius:50%; animation:spin 1s linear infinite; margin-bottom:12px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.footer-nota { margin-top:18px; font-size:12px; color:#94a3b8; text-align:center; border-top:1px solid #e2e8f0; padding-top:15px; line-height:1.7; }
+.leyenda { display:inline-block; background:#fef3c7; padding:0 10px; border-radius:30px; color:#b45309; font-weight:500; font-style:italic; }
+
+@media print { body { background:#fff; padding:10px; } .btn-pdf { display:none; } }
+@media (max-width:700px) { .container { padding:12px; } td, th { padding:6px 4px; font-size:9px; } .header h1 { font-size:18px; } .derby-intro { font-size:12px; } }
+</style>
+</head>
+<body>
+<div class="container" id="contenido-pdf">
+
+  <div class="header">
+    <img src="https://i.imgur.com/HbKo42m.png" alt="Sibarita Sport Club" onerror="this.style.display='none'">
+    <div>
+      <h1>🏆 Derby de los Ases <small>Copa Navidad 2026 · Categoría B · Femenino</small></h1>
+    </div>
+  </div>
+
+  <div class="derby-intro">
+    <strong>🎯 ¿Cómo funciona?</strong> Antes de la gran final, <strong>Sibarita Sport Club</strong> presenta el <strong>Derby de los Ases</strong>, una competencia de pruebas extremas de arrime y boche.
+    De cada equipo, se publican los <strong>3 mejores</strong> según estadísticas (mínimo 50 intentos), pero <strong>solo los 2 primeros</strong> (<span class="badge-derby">🏅 Convocados</span>) participan en el Derby.
+    El tercero (<span class="badge-reserva">📋 Reserva</span>) se incluye como reconocimiento y suplente.
+    <br><span style="color:#b45309; font-style:italic;">Texto en ámbar cursiva</span> = jugadora con menos de 50 intentos (incluida para completar el Top 3).
+  </div>
+
+  <div id="derby-loading" class="loading-box">
+    <div class="spinner"></div>
+    <div>Cargando estadísticas desde Firebase...</div>
+  </div>
+
+  <div id="derby-contenido" style="display:none;">
+    <div class="section-title arrime">📊 Arrimes</div>
+    <div class="table-wrapper">
+      <table class="table-arrime" id="tabla-arrimes">
+        <thead><tr><th>Grupo</th><th>Equipo</th><th>1er Mejor 🏅</th><th>2do Mejor 🏅</th><th>3er Mejor 📋</th></tr></thead>
+        <tbody id="tbody-arrimes"></tbody>
+      </table>
+    </div>
+
+    <div class="section-title boche">🎯 Boches</div>
+    <div class="table-wrapper">
+      <table class="table-boche" id="tabla-boches">
+        <thead><tr><th>Grupo</th><th>Equipo</th><th>1er Mejor 🏅</th><th>2do Mejor 🏅</th><th>3er Mejor 📋</th></tr></thead>
+        <tbody id="tbody-boches"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-nota">
+      ⚡ Mínimo de <strong>50 intentos</strong> para considerar estadística consistente.
+      <span class="leyenda">Texto en ámbar cursiva</span> = menos de 50 intentos (incluida para completar el Top 3).
+      🏅 <strong>Convocados</strong> = Top 1 y Top 2 participan en el Derby de los Ases.
+      📋 <strong>Reserva</strong> = Top 3 (reconocimiento y suplencia).
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn-pdf" id="btn-pdf">
+        <svg viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
+        Descargar PDF (Derby de los Ases)
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== DATOS DE EQUIPOS FEMENINOS ====================
+const TEAMS = [
+  {n:"The Dolls", c:"Femenino", g:"G1", p:["Erika Perez Ramones","Aldana Cilia","Juliana Lopez","Deysi Guedez","Saydimar Pipitone","Salazar Yumaira","Ana Katiuska Parra","Maria Castellanos","Ana Silva"]},
+  {n:"Corpoelec", c:"Femenino", g:"G1", p:["Nitza Zabaleta","Yuly Alvarez","Yunibel Rodriguez","Denny Cesar","Yacelis Timaure","Dione Cesar","Adela Guedez"]},
+  {n:"Condimentos Neidimar", c:"Femenino", g:"G1", p:["Nelly Sira","Yolanda Sira","Eglis Colmenarez","Maribel García","Keila Rodriguez","Magalys Legon"]},
+  {n:"New Family", c:"Femenino", g:"G1", p:["Sara Menoni","Maria Rodriguez","Yusbelis Valenzuela","Nair Herrera","Carolina Jaimes","Maria Carreno","Sol Rodriguez","Glenda Reyes","Liseth Palma","Camelia Suárez"]},
+  {n:"Chikas B", c:"Femenino", g:"G1", p:["Nathalia Garcia","Maria Escalante","Alejandra Meza","Marianni Torres","Osmery Rodriguez","Desire Caballero","Gilian Renjifo","Vanessa Lugo","Berly Salazar","Marbella Suarez"]},
+  {n:"Sabaneta", c:"Femenino", g:"G1", p:["Yanacia Gómez","Beatriz Gómez","Donaliz Daza","Ana Juana Mendoza","Hayra Benavides","Yorgelis Colina","Iris Zambrano","Isabel Fontela","Aura Daza","Marlin Carpio","Michell Báez","Yackelin Romero"]},
+  {n:"Matisse Spa", c:"Femenino", g:"G1", p:["Liliana Alvarado","Lucianny Falcón","Lucila Escudero","Crisálida Juárez","Edith Gallardo","Maríelen Colmenarez","Gregoria Avancin","Greibis Segura","Gregoria Pérez","Nancy Rivero","Yenny Rivero","Miguel Segura"]},
+  {n:"Jujure (Educadoras)", c:"Femenino", g:"G1", p:["Karina Morles","Leudini Torres","Keila Valderrama","Luissanna Rodriguez","Maria Vivas","Irene De Vicent","Lisbeth Barco","Dulce Torrealba","Marelis Marchan","Jannellys Dudamel"]},
+  {n:"Virtud Femenina", c:"Femenino", g:"G1", p:["Carolin Arocha","Luisamar Peña","Mirelys Mendoza","Romi Arapé","Karla Reyes","Josmayfe Alvarado","Maria Morles","Esther Sanchez","Yohana Coronel","Ana Luisa Mendoza"]},
+  {n:"Auto Tapicería Veliz", c:"Femenino", g:"G1", p:["Yelitza Pineda","Yahidith Cedeño","Amada Perez","Jennifer Salazar","Yajaira Martinez","Genesis Muñoz","Rocio Sanchez","Celenenny Mujica","Maria Elizabeth Castillo","Jeanmary Salcedo","Damaris Castillo"]},
+  {n:"Saboga", c:"Femenino", g:"G2", p:["Virgilia Mendez","Isvelia Cordero","Roxana Pacheco","Maryeris Daza","Celateresa Sira","Ligia Sosa","Leslie Farfan","Alexandra Carabiles","Petra Alvarez","Maria Carolina Melend","Marelis Rodríguez"]},
+  {n:"T-Teen Club", c:"Femenino", g:"G2", p:["Norky Alvarez","Rondon Livia","Juana Sanchez","Milagro Morán","Yorgelis Torrez","Perez Tania","Sanchez Patricia","Mezher Diana","Segura Vilma","Hernandez Florinda","Betzi Pérez","Doraida González"]},
+  {n:"Atrevidas", c:"Femenino", g:"G2", p:["Borjas Delia Mirelis","Gonzalez Yulisbeth","Aranguren Maria Luisa","Vargas Tibisay","Linarez Risbely","Peraza Beatriz","Rodriguez Lenny","Aparicio Marianela","Gallardo Mariangel","Parra Maria"]},
+  {n:"Las Queen", c:"Femenino", g:"G2", p:["Gimenez Hilda","Almao Petra","Febres Graciela","Yustiz Deyanira","Cadevillas Nellis","Méndez Gloria","Sira Marbelis","De Rodríguez Rosa Lugo","Almazán Vilmania","Linarez Marisela"]},
+  {n:"Repostería el Ponque", c:"Femenino", g:"G2", p:["Lisbeth Vasquez","Nayelis Valera","Nayeska Vasquez","Joalvicmar Aguirre","Lenmarys Montes","Ana Tovar","Nairobis Suárez","Marelis Carrillo","Sandra Carmona","Yaritza Caruci"]},
+  {n:"Divinas", c:"Femenino", g:"G2", p:["Sandra Delgado","Dagmary Juarez","Bárbara Narvaez","Ida Guevara","Maribel Goyo","Rosandrys Yepez","Yamiletsi Colina","Karla Rodriguez","Celia Lucero de Rodriguez","Magaly Parra","Mar Suarez"]},
+  {n:"Taferca", c:"Femenino", g:"G2", p:["Carmen González","Nancy Rodríguez","Judith Lugo","Omaira Dorante","Omari Arias","Enriqueta Jiménez","Daixe Puerta","Zulma Estrada","Jusmary Borges","Neida Ramos"]},
+  {n:"Las Triunfadoras", c:"Femenino", g:"G2", p:["Karelis Aguilar","Luisa Arrieta","Cresky Pérez","Yanet Vetancour","Juana Pérez","Yanireth torres","Oliennes Ramirez","Evelin Angulo","Belkis Duran","Fanny Pérez"]},
+  {n:"Team Frutas", c:"Femenino", g:"G2", p:["Yusbelis Chirinos","Luz Maria Paez","María Gaona","Gehiliz Rodríguez","Esmeralda Mercado","María Delgado","María Elcy Noriega","Diana Oropeza","Yenny Yamilet Vargas Sira"]}
+];
+
+// ==================== LÓGICA ====================
+const MIN_INTENTOS = 50;
+let STATS = {}; // clave "Equipo|Jugadora" -> {arr_b, total_arr, boc_b, total_boc}
+
+// Suma acumulada por jugadora desde estadisticasPorPartido
+function acumularStats(porPartido) {
+  const acc = {};
+  Object.keys(porPartido).forEach(partidoId => {
+    const data = porPartido[partidoId];
+    // data puede ser {jugadores: [{equipo, nombre, arr_b, total_arr, boc_b, total_boc}, ...]}
+    const jugadores = data.jugadores || data.players || [];
+    if (!Array.isArray(jugadores)) return;
+    jugadores.forEach(j => {
+      if (!j.equipo || !j.nombre) return;
+      const k = j.equipo + '|' + j.nombre;
+      if (!acc[k]) acc[k] = { arr_b:0, total_arr:0, boc_b:0, total_boc:0 };
+      acc[k].arr_b     += (j.arr_b || j.arrB || 0);
+      acc[k].total_arr += (j.total_arr || j.totalArr || 0);
+      acc[k].boc_b     += (j.boc_b || j.bocB || 0);
+      acc[k].total_boc += (j.total_boc || j.totalBoc || 0);
+    });
+  });
+  return acc;
+}
+
+// Top 3 por disciplina
+function top3(lista, campoPct, campoTotal) {
+  const conDatos = lista.filter(j => j[campoTotal] > 0);
+  conDatos.sort((a,b) => {
+    if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
+    return b[campoTotal] - a[campoTotal];
+  });
+  return conDatos.slice(0, 3);
+}
+
+// Agrupa STATS por equipo
+function agruparPorEquipo() {
+  const porEquipo = {};
+  Object.keys(STATS).forEach(k => {
+    const partes = k.split('|');
+    if (partes.length < 2) return;
+    const equipo = partes[0];
+    const jugadora = partes.slice(1).join('|');
+    if (!porEquipo[equipo]) porEquipo[equipo] = [];
+    const s = STATS[k];
+    const arrB = Math.min(s.arr_b, s.total_arr);
+    const bocB = Math.min(s.boc_b, s.total_boc);
+    porEquipo[equipo].push({
+      jugadora,
+      arrPct: s.total_arr > 0 ? (arrB / s.total_arr) * 100 : 0,
+      arrB, arrT: s.total_arr,
+      bocPct: s.total_boc > 0 ? (bocB / s.total_boc) * 100 : 0,
+      bocB, bocT: s.total_boc
+    });
+  });
+  return porEquipo;
+}
+
+// Renderiza una tabla (arrime o boche)
+function renderTabla(disciplina) {
+  const esArr = disciplina === 'arr';
+  const cPct = esArr ? 'arrPct' : 'bocPct';
+  const cB   = esArr ? 'arrB'   : 'bocB';
+  const cT   = esArr ? 'arrT'   : 'bocT';
+  const tbody = document.getElementById(esArr ? 'tbody-arrimes' : 'tbody-boches');
+  const porEquipo = agruparPorEquipo();
+
+  const equiposFem = TEAMS.filter(t => t.c === 'Femenino');
+  // Ordenar: primero por grupo, luego por nombre
+  equiposFem.sort((a,b) => {
+    if (a.g !== b.g) return a.g.localeCompare(b.g);
+    return a.n.localeCompare(b.n);
+  });
+
+  let html = '';
+  let conDatos = 0;
+
+  equiposFem.forEach(t => {
+    const lista = porEquipo[t.n] || [];
+    const t3 = top3(lista, cPct, cT);
+    if (t3.length === 0) return;
+    conDatos++;
+
+    const celdas = [0,1,2].map(i => {
+      const j = t3[i];
+      if (!j) return `<td style="color:#cbd5e1;font-size:10px;">—</td>`;
+      const pct = j[cPct].toFixed(0);
+      const bajo = j[cT] < MIN_INTENTOS;
+      const esConv = i < 2;
+      const clase = esConv ? 'convocado' : 'reserva';
+      const tag = esConv
+        ? '<span class="tag tag-derby">CONV</span>'
+        : '<span class="tag tag-reserva">RES</span>';
+      return `<td class="${clase} ${bajo ? 'bajo-minimo' : ''}">
+        ${tag} <span class="jugador">${j.jugadora}</span>
+        <span class="porcentaje">${pct}%</span>
+        <span style="font-size:9px;color:#94a3b8;">(${j[cB]}/${j[cT]})</span>
+      </td>`;
+    }).join('');
+
+    const grupoLetra = t.g.replace('G','');
+    html += `<tr>
+      <td><span class="grupo-badge">${grupoLetra}</span></td>
+      <td class="equipo-nombre">${t.n}</td>
+      ${celdas}
+    </tr>`;
+  });
+
+  if (conDatos === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#94a3b8;font-size:13px;">⏳ No hay estadísticas registradas para ${esArr ? 'arrimes' : 'boches'} todavía.</td></tr>`;
+  } else {
+    tbody.innerHTML = html;
+  }
+}
+
+function renderTodo() {
+  renderTabla('arr');
+  renderTabla('boc');
+}
+
+// ==================== CARGA INICIAL ====================
+async function init() {
+  try {
+    // 1) Intentar cargar acumuladas
+    let stats = {};
+    if (typeof window.__cargarStatsAcum === 'function') {
+      const acum = await window.__cargarStatsAcum();
+      if (acum && Object.keys(acum).length > 0) {
+        // Si ya vienen con claves Equipo|Jugadora listas
+        Object.keys(acum).forEach(k => {
+          const d = acum[k];
+          if (d.arr_b !== undefined || d.total_arr !== undefined) {
+            stats[k] = {
+              arr_b: d.arr_b || 0, total_arr: d.total_arr || 0,
+              boc_b: d.boc_b || 0, total_boc: d.total_boc || 0
+            };
+          }
+        });
+      }
+    }
+    // 2) Si no hay acumuladas, sumar desde estadisticasPorPartido
+    if (Object.keys(stats).length === 0 && typeof window.__cargarStats === 'function') {
+      const porPartido = await window.__cargarStats();
+      stats = acumularStats(porPartido);
+    }
+
+    STATS = stats;
+    console.log('📊 Stats cargadas:', Object.keys(STATS).length, 'jugadoras');
+
+    document.getElementById('derby-loading').style.display = 'none';
+    document.getElementById('derby-contenido').style.display = 'block';
+    renderTodo();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('derby-loading').innerHTML = '<div style="color:#dc2626;">⚠️ Error cargando estadísticas. Revisa la consola.</div>';
+  }
+}
+
+// Esperar a que Firebase esté listo
+function esperarFirebase() {
+  if (typeof window.__cargarStats === 'function') { init(); }
+  else { setTimeout(esperarFirebase, 200); }
+}
+esperarFirebase();
+
+// ==================== PDF ====================
+document.getElementById('btn-pdf').addEventListener('click', function() {
+  const btn = this;
+  btn.disabled = true;
+  btn.textContent = 'Generando PDF...';
+  const element = document.getElementById('contenido-pdf');
+  const opt = {
+    margin: [0.4, 0.4, 0.5, 0.4],
+    filename: 'derby_ases_copa_navidad_femenino.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
+    jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+  html2pdf().set(opt).from(element).save().then(() => {
+    btn.disabled = false;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg> Descargar PDF (Derby de los Ases)';
+  });
+});
+</script>
+</body>
+</html>
