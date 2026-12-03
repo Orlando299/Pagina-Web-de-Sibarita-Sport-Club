@@ -189,8 +189,8 @@ const TEAMS = [
 ];
 
 // Reglas de intentos
-const MIN_1ER = 50; // Mínimo para el 1er puesto
-const MIN_2DO = 30; // Mínimo para el 2do puesto
+const MIN_1ER = 50;
+const MIN_2DO = 30;
 let STATS = {};
 let DATOS_PDF = { arr: [], boc: [] };
 
@@ -213,11 +213,9 @@ function acumularStats(porPartido) {
   return acc;
 }
 
-// NUEVA LÓGICA DE SELECCIÓN
 function top3(lista, campoPct, campoTotal) {
   const conDatos = lista.filter(j => j[campoTotal] > 0);
   
-  // Ordenar TODOS por % y luego por intentos
   conDatos.sort((a,b) => {
     if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
     return b[campoTotal] - a[campoTotal];
@@ -226,37 +224,47 @@ function top3(lista, campoPct, campoTotal) {
   let elegidos = [];
   let usados = new Set();
 
-  // 1er Mejor: Buscar el primero que tenga >= 50
   let p1 = conDatos.find(j => j[campoTotal] >= MIN_1ER);
   if (p1) { elegidos.push(p1); usados.add(p1); }
 
-  // 2do Mejor: Buscar el siguiente que tenga >= 30 (o >= 50 si no hay de 30)
-  // Priorizamos los de 50+ primero, luego los de 30+
   let p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_1ER);
   if (!p2) p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_2DO);
   if (p2) { elegidos.push(p2); usados.add(p2); }
 
-  // 3er Mejor: Cualquiera que quede (el mejor % restante), sin importar intentos
   let p3 = conDatos.find(j => !usados.has(j));
   if (p3) { elegidos.push(p3); usados.add(p3); }
 
-  // Si por alguna razón faltan (ej. solo hay 2 jugadoras en el equipo), rellenamos con null
   while (elegidos.length < 3) elegidos.push(null);
-
   return elegidos;
 }
 
+// ==================== CORRECCIÓN DEL ERROR DE FIREBASE ====================
 function agruparPorEquipo() {
   const porEquipo = {};
+  
+  // 1. Crear un diccionario rápido de "Equipo|Jugadora" válidos según el array TEAMS
+  const jugadoresValidos = new Set();
+  TEAMS.forEach(t => {
+    t.p.forEach(nombre => {
+      jugadoresValidos.add(t.n + '|' + nombre);
+    });
+  });
+
   Object.keys(STATS).forEach(k => {
+    // 2. Si la clave NO está en el diccionario de válidos, la ignoramos (ej. Carolin Arocha en Corpoelec)
+    if (!jugadoresValidos.has(k)) {
+      return; 
+    }
+
     const partes = k.split('|');
-    if (partes.length < 2) return;
     const equipo = partes[0];
     const jugadora = partes.slice(1).join('|');
+    
     if (!porEquipo[equipo]) porEquipo[equipo] = [];
     const s = STATS[k];
     const arrB = Math.min(s.arr_b, s.total_arr);
     const bocB = Math.min(s.boc_b, s.total_boc);
+    
     porEquipo[equipo].push({
       jugadora,
       arrPct: s.total_arr > 0 ? (arrB / s.total_arr) * 100 : 0,
@@ -265,8 +273,10 @@ function agruparPorEquipo() {
       bocB, bocT: s.total_boc
     });
   });
+  
   return porEquipo;
 }
+// ======================================================================
 
 function renderTabla(disciplina) {
   const esArr = disciplina === 'arr';
@@ -300,7 +310,7 @@ function renderTabla(disciplina) {
       if (!j) return `<td style="color:#cbd5e1;font-size:10px;">—</td>`;
       
       const pct = j[cPct].toFixed(0);
-      const bajo = j[cT] < MIN_1ER; // Si tiene menos de 50, va en ámbar cursiva
+      const bajo = j[cT] < MIN_1ER;
       const esConv = i < 2;
       const clase = esConv ? 'convocado' : 'reserva';
       const tag = esConv ? 'CONV' : 'RES';
@@ -370,7 +380,7 @@ function esperarFirebase() {
 }
 esperarFirebase();
 
-// ==================== PDF CON JSPDF (LIMPIO Y SIN CORTES) ====================
+// ==================== PDF ====================
 document.getElementById('btn-pdf').addEventListener('click', function() {
   const btn = this;
   btn.disabled = true;
