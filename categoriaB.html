@@ -1527,12 +1527,12 @@ function rA(){
   const tl = TEAMS.filter(t=>t.c===F.aCat && t.g===F.aGrp);
   const view = F.aView || 'arr';
   
-  // Mínimos
-  const MIN_ARR = 100;
-  const MIN_BOC = 100;
-  const MIN_TOT = 150;       // intentos totales para TOT%
-  const MIN_TOT_ARR = 50;    // mínimo de arrimes para TOT%
-  const MIN_TOT_BOC = 50;    // mínimo de boches para TOT%
+ // Mínimos (AJUSTADOS TEMPORALMENTE PARA MOSTRAR TODOS)
+  const MIN_ARR = 1;       // Antes 100 — ahora 1 para ver todos
+  const MIN_BOC = 1;       // Antes 100 — ahora 1 para ver todos
+  const MIN_TOT = 1;       // Antes 150 — ahora 1 para ver todos
+  const MIN_TOT_ARR = 1;   // Antes 50  — ahora 1 para ver todos
+  const MIN_TOT_BOC = 1;   // Antes 50  — ahora 1 para ver todos
   
   const config = {
     arr: {
