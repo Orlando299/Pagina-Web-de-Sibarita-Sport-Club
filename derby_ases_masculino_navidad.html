@@ -80,8 +80,6 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 .convocado .jugador { font-weight:600; color:#14532d; }
 .reserva { background-color:#fefce8 !important; border-left:3px solid #eab308; }
 .reserva .jugador { font-weight:500; color:#713f12; }
-.bajo-minimo { color:#b45309 !important; font-style:italic; }
-.bajo-minimo .porcentaje { color:#b45309 !important; }
 
 .jugador { font-weight:400; color:#1e293b; white-space:nowrap; }
 .porcentaje { font-weight:600; }
@@ -101,7 +99,6 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
 .footer-nota { margin-top:18px; font-size:12px; color:#94a3b8; text-align:center; border-top:1px solid #e2e8f0; padding-top:15px; line-height:1.7; }
-.leyenda { display:inline-block; background:#fef3c7; padding:0 10px; border-radius:30px; color:#b45309; font-weight:500; font-style:italic; }
 
 @media (max-width:700px) { .container { padding:12px; } td, th { padding:6px 4px; font-size:9px; } .header h1 { font-size:18px; } .derby-intro { font-size:12px; } }
 </style>
@@ -118,9 +115,8 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 
   <div class="derby-intro">
     <strong>🎯 ¿Cómo funciona?</strong> Antes de la gran final, <strong>Sibarita Sport Club</strong> presenta el <strong>Derby de los Ases Masculino</strong>, una competencia de pruebas extremas de arrime y boche.
-    De cada equipo, se publican los <strong>3 mejores</strong> según estadísticas, pero <strong>solo los 2 primeros</strong> (<span class="badge-derby">🏅 Convocados</span>) participan en el Derby.
-    El tercero (<span class="badge-reserva">📋 Reserva</span>) se incluye como reconocimiento y suplente.
-    <br><span style="color:#b45309; font-style:italic;">Texto en ámbar cursiva</span> = jugador con menos de 50 intentos (incluido para completar el Top 3).
+    De cada equipo, se publican los <strong>3 mejores</strong> según estadísticas. Para garantizar la justicia, <strong>todas deben tener al menos 30 intentos</strong> (el 1er lugar requiere 50).
+    <strong>Solo los 2 primeros</strong> (<span class="badge-derby">🏅 Convocados</span>) participan en el Derby. El tercero (<span class="badge-reserva">📋 Reserva</span>) se incluye como reconocimiento y suplente.
   </div>
 
   <div id="derby-loading" class="loading-box">
@@ -151,7 +147,7 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
     </div>
 
     <div class="footer-nota">
-      ⚡ <strong>1er Mejor:</strong> Mínimo 50 intentos | <strong>2do Mejor:</strong> Mínimo 30 intentos | <strong>3er Mejor:</strong> Sin límite (ámbar cursiva).
+      ⚡ <strong>Requisitos:</strong> 1er Mejor (Mín. 50 intentos) · 2do y 3er Mejor (Mín. 30 intentos).
       🏅 <strong>Convocados</strong> = Top 1 y Top 2 participan en el Derby de los Ases.
       📋 <strong>Reserva</strong> = Top 3 (reconocimiento y suplencia).
     </div>
@@ -197,6 +193,7 @@ const TEAMS = [
 // Reglas de intentos
 const MIN_1ER = 50;
 const MIN_2DO = 30;
+const MIN_3ER = 30;
 let STATS = {};
 let DATOS_PDF = { arr: [], boc: [] };
 
@@ -230,25 +227,24 @@ function top3(lista, campoPct, campoTotal) {
   let elegidos = [];
   let usados = new Set();
 
+  // 1er Mejor: >= 50 intentos
   let p1 = conDatos.find(j => j[campoTotal] >= MIN_1ER);
   if (p1) { elegidos.push(p1); usados.add(p1); }
 
-  let p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_1ER);
-  if (!p2) p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_2DO);
+  // 2do Mejor: >= 30 intentos
+  let p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_2DO);
   if (p2) { elegidos.push(p2); usados.add(p2); }
 
-  let p3 = conDatos.find(j => !usados.has(j));
+  // 3er Mejor: >= 30 intentos
+  let p3 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_3ER);
   if (p3) { elegidos.push(p3); usados.add(p3); }
 
   while (elegidos.length < 3) elegidos.push(null);
   return elegidos;
 }
 
-// FILTRO DE SEGURIDAD (evita datos huérfanos como en el femenino)
 function agruparPorEquipo() {
   const porEquipo = {};
-  
-  // Crear diccionario de "Equipo|Jugadora" válidos
   const jugadoresValidos = new Set();
   TEAMS.forEach(t => {
     t.p.forEach(nombre => {
@@ -257,7 +253,7 @@ function agruparPorEquipo() {
   });
 
   Object.keys(STATS).forEach(k => {
-    if (!jugadoresValidos.has(k)) return; // Ignora datos que no están en el array
+    if (!jugadoresValidos.has(k)) return;
 
     const partes = k.split('|');
     const equipo = partes[0];
@@ -312,14 +308,13 @@ function renderTabla(disciplina) {
       if (!j) return `<td style="color:#cbd5e1;font-size:10px;">—</td>`;
       
       const pct = j[cPct].toFixed(0);
-      const bajo = j[cT] < MIN_1ER;
       const esConv = i < 2;
       const clase = esConv ? 'convocado' : 'reserva';
       const tag = esConv ? 'CONV' : 'RES';
       
       filaPDF['c'+(i+1)] = `${tag} ${j.jugadora} ${pct}% (${j[cB]}/${j[cT]})`;
       
-      return `<td class="${clase} ${bajo ? 'bajo-minimo' : ''}">
+      return `<td class="${clase}">
         <span class="tag ${esConv ? 'tag-derby' : 'tag-reserva'}">${tag}</span> 
         <span class="jugador">${j.jugadora}</span>
         <span class="porcentaje">${pct}%</span>
@@ -406,7 +401,7 @@ document.getElementById('btn-pdf').addEventListener('click', function() {
 
   doc.setFontSize(8);
   doc.setTextColor(30, 41, 59);
-  const introText = doc.splitTextToSize('1er Mejor: Mínimo 50 intentos. 2do Mejor: Mínimo 30 intentos. 3er Mejor: Sin límite (ámbar cursiva). Solo los 2 primeros (CONV) participan en el Derby.', pageWidth - 28);
+  const introText = doc.splitTextToSize('Requisitos: 1er Mejor (Mín. 50 intentos). 2do y 3er Mejor (Mín. 30 intentos). Solo los 2 primeros (CONV) participan en el Derby. El 3ro es Reserva.', pageWidth - 28);
   doc.text(introText, 14, yPos);
   yPos += (introText.length * 4) + 4;
 
