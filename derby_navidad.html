@@ -81,7 +81,6 @@
       border: 2px solid rgba(232, 184, 75, 0.2);
       transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
       position: relative;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -92,17 +91,6 @@
     .card:nth-child(1) { animation-delay: 0.2s; }
     .card:nth-child(2) { animation-delay: 0.4s; }
 
-    .card::before {
-      content: '';
-      position: absolute;
-      top: -50%; left: -50%;
-      width: 200%; height: 200%;
-      background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
-      transform: translateX(-100%);
-      transition: transform 0.8s;
-      pointer-events: none;
-    }
-    .card:hover::before { transform: translateX(100%); }
     .card:hover { 
       transform: translateY(-12px) scale(1.02); 
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); 
@@ -119,26 +107,24 @@
     }
     .card-fem .icon { color: #d87093; text-shadow: 0 0 20px rgba(216, 112, 147, 0.6); }
 
-    /* Badge Sábado 05/12 */
-    .badge-fecha {
-      position: absolute;
-      top: 15px;
-      right: 15px;
+    /* Píldora de fecha integrada */
+    .fecha-pill {
+      display: inline-block;
       background: linear-gradient(135deg, #e74c3c, #ff6b6b);
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       font-weight: 900;
-      padding: 6px 14px;
-      border-radius: 30px;
+      padding: 8px 20px;
+      border-radius: 40px;
       letter-spacing: 1px;
       box-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
       animation: pulsoFecha 1.5s infinite;
-      z-index: 10;
+      margin-bottom: 15px;
       text-transform: uppercase;
     }
     @keyframes pulsoFecha {
       0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(231, 76, 60, 0.6); }
-      50% { transform: scale(1.08); box-shadow: 0 0 30px rgba(231, 76, 60, 1); }
+      50% { transform: scale(1.06); box-shadow: 0 0 35px rgba(231, 76, 60, 1); }
     }
 
     /* Tarjeta Masculina */
@@ -148,7 +134,7 @@
 
     .card .icon {
       font-size: 4rem;
-      margin-bottom: 20px;
+      margin-bottom: 15px;
       transition: transform 0.3s;
     }
     .card:hover .icon { transform: scale(1.15) rotate(-5deg); }
@@ -223,7 +209,7 @@
     <div class="cards-grid">
       <!-- Tarjeta Femenina con fecha destacada -->
       <a href="derby_femenino.html" class="card card-fem">
-        <div class="badge-fecha">📅 Sábado 05/12</div>
+        <div class="fecha-pill">📅 Sábado 05/12</div>
         <div class="icon">👩</div>
         <h2>Femenino</h2>
         <p>Los 2 mejores arrimes y boches por equipo. <br><strong>Clasificadas al Derby.</strong></p>
