@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Derby de los Ases · Copa Navidad Categoría B | Sibarita Sport Club</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- Librerías para el PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<!-- Firebase -->
 <script type="module">
-  
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
   import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
@@ -58,7 +60,7 @@ body { background:#f4f6f9; padding:20px; display:flex; flex-direction:column; al
 .badge-derby { display:inline-block; background:#dcfce7; color:#166534; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
 .badge-reserva { display:inline-block; background:#fef9c3; color:#854d0e; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
 
-.bloque-seccion { page-break-inside: avoid; margin-bottom:25px; }
+.bloque-seccion { margin-bottom:25px; }
 .section-title { font-size:20px; font-weight:600; padding:8px 16px; border-radius:10px; display:inline-block; margin-bottom:12px; }
 .section-title.arrime { background:#dbeafe; color:#1e4a7a; }
 .section-title.boche { background:#fef3c7; color:#92400e; }
@@ -92,7 +94,6 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 
 .btn-pdf { display:inline-flex; align-items:center; gap:10px; background:#0f172a; color:#fff; border:none; padding:12px 30px; border-radius:60px; font-size:15px; font-weight:600; cursor:pointer; margin-top:20px; transition:0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
 .btn-pdf:hover { background:#1e293b; transform:scale(1.02); }
-.btn-pdf svg { width:18px; height:18px; fill:currentColor; }
 .btn-pdf:disabled { opacity:.5; cursor:wait; }
 
 .loading-box { text-align:center; padding:40px 20px; color:#64748b; font-size:14px; }
@@ -106,7 +107,7 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 </style>
 </head>
 <body>
-<div class="container" id="contenido-pdf">
+<div class="container" id="contenido-web">
 
   <div class="header">
     <img src="https://i.imgur.com/HbKo42m.png" alt="Sibarita Sport Club" onerror="this.style.display='none'">
@@ -129,7 +130,6 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 
   <div id="derby-contenido" style="display:none;">
     
-    <!-- BLOQUE ARRIMES -->
     <div class="bloque-seccion">
       <div class="section-title arrime">📊 Arrimes</div>
       <div class="table-wrapper">
@@ -140,7 +140,6 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
       </div>
     </div>
 
-    <!-- BLOQUE BOCHES -->
     <div class="bloque-seccion">
       <div class="section-title boche">🎯 Boches</div>
       <div class="table-wrapper">
@@ -160,7 +159,6 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 
     <div style="text-align:center;">
       <button class="btn-pdf" id="btn-pdf">
-        <svg viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
         Descargar PDF
       </button>
     </div>
@@ -193,6 +191,7 @@ const TEAMS = [
 
 const MIN_INTENTOS = 50;
 let STATS = {};
+let DATOS_PDF = { arr: [], boc: [] };
 
 function acumularStats(porPartido) {
   const acc = {};
@@ -213,18 +212,38 @@ function acumularStats(porPartido) {
   return acc;
 }
 
+// LÓGICA CORREGIDA: Solo los que tienen 50+ pueden ser CONV.
+// Si no hay suficientes con 50+, los puestos CONV quedan vacíos y se llenan con "—",
+// pasando a las de menos intentos directamente a RES.
 function top3(lista, campoPct, campoTotal) {
   const conDatos = lista.filter(j => j[campoTotal] > 0);
-  const cumplen = conDatos.filter(j => j[campoTotal] >= MIN_INTENTOS);
-  const noCumplen = conDatos.filter(j => j[campoTotal] < MIN_INTENTOS);
   
-  const ordenar = (arr) => arr.sort((a,b) => {
+  // 1. Filtrar y ordenar a los que SÍ cumplen el mínimo
+  const cumplen = conDatos.filter(j => j[campoTotal] >= MIN_INTENTOS);
+  cumplen.sort((a,b) => {
     if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
     return b[campoTotal] - a[campoTotal];
   });
-  ordenar(cumplen);
-  ordenar(noCumplen);
-  return [...cumplen, ...noCumplen].slice(0, 3);
+
+  // 2. Filtrar y ordenar a los que NO cumplen
+  const noCumplen = conDatos.filter(j => j[campoTotal] < MIN_INTENTOS);
+  noCumplen.sort((a,b) => {
+    if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
+    return b[campoTotal] - a[campoTotal];
+  });
+
+  // 3. Asignar puestos
+  let resultado = [];
+  // Top 1 (CONV)
+  if (cumplen.length > 0) resultado.push(cumplen.shift()); else resultado.push(null);
+  // Top 2 (CONV)
+  if (cumplen.length > 0) resultado.push(cumplen.shift()); else resultado.push(null);
+  // Top 3 (RES): El mejor de los que no cumplen, o el 3ro de los que sí cumplen
+  if (noCumplen.length > 0) resultado.push(noCumplen.shift());
+  else if (cumplen.length > 0) resultado.push(cumplen.shift());
+  else resultado.push(null);
+
+  return resultado;
 }
 
 function agruparPorEquipo() {
@@ -264,22 +283,30 @@ function renderTabla(disciplina) {
   });
 
   let html = '';
+  let datosPDF = [];
   let conDatos = 0;
 
   equiposFem.forEach(t => {
     const lista = porEquipo[t.n] || [];
     const t3 = top3(lista, cPct, cT);
-    if (t3.length === 0) return;
+    
+    // Si el equipo no tiene NINGUNA estadística, no lo mostramos
+    if (t3.every(x => x === null)) return;
     conDatos++;
+
+    let filaPDF = { grupo: t.g.replace('G',''), equipo: t.n, c1: '—', c2: '—', c3: '—' };
 
     const celdas = [0,1,2].map(i => {
       const j = t3[i];
       if (!j) return `<td style="color:#cbd5e1;font-size:10px;">—</td>`;
+      
       const pct = j[cPct].toFixed(0);
       const bajo = j[cT] < MIN_INTENTOS;
       const esConv = i < 2;
       const clase = esConv ? 'convocado' : 'reserva';
       const tag = esConv ? 'CONV' : 'RES';
+      
+      filaPDF['c'+(i+1)] = `${tag} ${j.jugadora} ${pct}% (${j[cB]}/${j[cT]})`;
       
       return `<td class="${clase} ${bajo ? 'bajo-minimo' : ''}">
         <span class="tag ${esConv ? 'tag-derby' : 'tag-reserva'}">${tag}</span> 
@@ -289,6 +316,7 @@ function renderTabla(disciplina) {
       </td>`;
     }).join('');
 
+    datosPDF.push(filaPDF);
     html += `<tr>
       <td><span class="grupo-badge">${t.g.replace('G','')}</span></td>
       <td class="equipo-nombre">${t.n}</td>
@@ -301,6 +329,8 @@ function renderTabla(disciplina) {
   } else {
     tbody.innerHTML = html;
   }
+
+  if (esArr) DATOS_PDF.arr = datosPDF; else DATOS_PDF.boc = datosPDF;
 }
 
 function renderTodo() {
@@ -341,34 +371,88 @@ function esperarFirebase() {
 }
 esperarFirebase();
 
-// ==================== PDF CON HTML2PDF (RESPETA DISEÑO) ====================
+// ==================== PDF CON JSPDF (LIMPIO Y SIN CORTES) ====================
 document.getElementById('btn-pdf').addEventListener('click', function() {
   const btn = this;
   btn.disabled = true;
-  btn.innerHTML = 'Generando PDF...';
+  btn.textContent = 'Generando PDF...';
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   
-  const element = document.getElementById('contenido-pdf');
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let yPos = 15;
+
+  // Título
+  doc.setFontSize(18);
+  doc.setTextColor(15, 23, 42);
+  doc.text('Derby de los Ases', 14, yPos);
+  yPos += 6;
   
-  // Opciones para que no se corten los títulos con las tablas
-  const opt = {
-    margin: [0.4, 0.4, 0.5, 0.4],
-    filename: 'derby_ases_copa_navidad_femenino.pdf',
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { 
-      scale: 2, 
-      useCORS: true, 
-      backgroundColor: '#ffffff',
-      scrollY: 0,
-      windowWidth: 1100 // Forzar ancho de escritorio para que no se amontone
-    },
-    jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' },
-    pagebreak: { mode: ['css', 'legacy'], avoid: '.bloque-seccion' }
+  doc.setFontSize(10);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Copa Navidad 2026 · Categoría B · Femenino', 14, yPos);
+  yPos += 8;
+
+  // Intro
+  doc.setFontSize(8);
+  doc.setTextColor(30, 41, 59);
+  const introText = doc.splitTextToSize('Mínimo de 50 intentos para considerar estadística consistente. Solo los 2 primeros (CONV) participan en el Derby. El 3ro (RES) es reserva. Texto en ámbar cursiva = menos de 50 intentos.', pageWidth - 28);
+  doc.text(introText, 14, yPos);
+  yPos += (introText.length * 4) + 4;
+
+  const dibujarTabla = (titulo, datos, colorHeader) => {
+    if (yPos > 170) { doc.addPage(); yPos = 15; }
+
+    // Título de sección
+    doc.setFillColor(...colorHeader);
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(12);
+    doc.rect(14, yPos, pageWidth - 28, 8, 'F');
+    doc.text(titulo, 16, yPos + 5.5);
+    yPos += 12;
+
+    doc.autoTable({
+      startY: yPos,
+      head: [['Grupo', 'Equipo', '1er Mejor', '2do Mejor', '3er Mejor']],
+      body: datos.map(d => [d.grupo, d.equipo, d.c1, d.c2, d.c3]),
+      theme: 'grid',
+      styles: { fontSize: 7, cellPadding: 2, textColor: [15, 23, 42] },
+      headStyles: { fillColor: colorHeader, textColor: [255, 255, 255], fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      columnStyles: {
+        0: { cellWidth: 15, halign: 'center' },
+        1: { cellWidth: 45, fontStyle: 'bold' },
+        2: { cellWidth: 65 },
+        3: { cellWidth: 65 },
+        4: { cellWidth: 65 }
+      },
+      didParseCell: function(data) {
+        if (data.section === 'body' && data.column.index >= 2) {
+          const text = data.cell.raw;
+          if (typeof text === 'string') {
+            if (text.includes('CONV')) {
+              data.cell.styles.fillColor = [240, 253, 244];
+              data.cell.styles.textColor = [20, 83, 45];
+            } else if (text.includes('RES')) {
+              data.cell.styles.fillColor = [254, 252, 232];
+              data.cell.styles.textColor = [113, 63, 18];
+            }
+          }
+        }
+      }
+    });
+
+    yPos = doc.lastAutoTable.finalY + 10;
   };
+
+  dibujarTabla('ARRIMES', DATOS_PDF.arr, [37, 99, 235]);
+  dibujarTabla('BOCHES', DATOS_PDF.boc, [217, 119, 6]);
+
+  doc.save('derby_ases_copa_navidad_femenino.pdf');
   
-  html2pdf().set(opt).from(element).save().then(() => {
-    btn.disabled = false;
-    btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg> Descargar PDF';
-  });
+  btn.disabled = false;
+  btn.textContent = 'Descargar PDF';
 });
 </script>
 </body>
