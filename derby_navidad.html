@@ -108,10 +108,40 @@
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); 
     }
 
-    .card-fem { border-color: rgba(216, 112, 147, 0.4); }
-    .card-fem:hover { border-color: #d87093; box-shadow: 0 20px 60px rgba(216, 112, 147, 0.4); }
+    /* Tarjeta Femenina con efecto llamativo */
+    .card-fem { 
+      border-color: #d87093; 
+      box-shadow: 0 0 30px rgba(216, 112, 147, 0.3);
+    }
+    .card-fem:hover { 
+      border-color: #ff6b9d; 
+      box-shadow: 0 0 50px rgba(255, 107, 157, 0.6); 
+    }
     .card-fem .icon { color: #d87093; text-shadow: 0 0 20px rgba(216, 112, 147, 0.6); }
 
+    /* Badge Sábado 05/12 */
+    .badge-fecha {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: linear-gradient(135deg, #e74c3c, #ff6b6b);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 30px;
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
+      animation: pulsoFecha 1.5s infinite;
+      z-index: 10;
+      text-transform: uppercase;
+    }
+    @keyframes pulsoFecha {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(231, 76, 60, 0.6); }
+      50% { transform: scale(1.08); box-shadow: 0 0 30px rgba(231, 76, 60, 1); }
+    }
+
+    /* Tarjeta Masculina */
     .card-masc { border-color: rgba(41, 128, 185, 0.4); }
     .card-masc:hover { border-color: #2980b9; box-shadow: 0 20px 60px rgba(41, 128, 185, 0.4); }
     .card-masc .icon { color: #4facfe; text-shadow: 0 0 20px rgba(79, 172, 254, 0.6); }
@@ -191,8 +221,9 @@
     </header>
 
     <div class="cards-grid">
-      <!-- Tarjeta Femenina -->
-      <a href="derby_ases_femenino_navidad.html" class="card card-fem">
+      <!-- Tarjeta Femenina con fecha destacada -->
+      <a href="derby_femenino.html" class="card card-fem">
+        <div class="badge-fecha">📅 Sábado 05/12</div>
         <div class="icon">👩</div>
         <h2>Femenino</h2>
         <p>Los 2 mejores arrimes y boches por equipo. <br><strong>Clasificadas al Derby.</strong></p>
@@ -200,7 +231,7 @@
       </a>
 
       <!-- Tarjeta Masculina -->
-      <a href="derby_ases_masculino_navidad.html" class="card card-masc">
+      <a href="derby_masculino.html" class="card card-masc">
         <div class="icon">👨</div>
         <h2>Masculino</h2>
         <p>Los 2 mejores arrimes y boches por equipo. <br><strong>Clasificados al Derby.</strong></p>
