@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Derby de los Ases | Sibarita Sport Club</title>
+  <meta name="description" content="Accede al Derby de los Ases, la competencia de pruebas extremas de arrime y boche de la Copa Navidad 2026.">
+  <style>
+    /* ===== RESET ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ===== FONDO ===== */
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #0a1628 0%, #16213e 50%, #0f3460 100%);
+      background-attachment: fixed;
+      color: #f0e6d3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* ===== CONTENEDOR ===== */
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      text-align: center;
+      z-index: 2;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      margin-bottom: 40px;
+      animation: fadeInDown 0.8s ease;
+    }
+    header img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 4px solid #e8b84b;
+      box-shadow: 0 0 40px rgba(232, 184, 75, 0.6);
+      margin-bottom: 15px;
+      background: #fff;
+      padding: 4px;
+      object-fit: cover;
+    }
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #e8b84b, #f39c12, #ffd700, #f39c12, #e8b84b);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: brillo 4s linear infinite;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #cbd5e1;
+      font-size: 1.1rem;
+    }
+
+    /* ===== TARJETAS ===== */
+    .cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: linear-gradient(145deg, rgba(26,42,74,0.95), rgba(15,31,58,0.95));
+      border-radius: 24px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 380px;
+      text-decoration: none;
+      color: #f0e6d3;
+      border: 2px solid rgba(232, 184, 75, 0.2);
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: entradaCard 0.7s ease forwards;
+    }
+    .card:nth-child(1) { animation-delay: 0.2s; }
+    .card:nth-child(2) { animation-delay: 0.4s; }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.8s;
+      pointer-events: none;
+    }
+    .card:hover::before { transform: translateX(100%); }
+    .card:hover { 
+      transform: translateY(-12px) scale(1.02); 
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); 
+    }
+
+    .card-fem { border-color: rgba(216, 112, 147, 0.4); }
+    .card-fem:hover { border-color: #d87093; box-shadow: 0 20px 60px rgba(216, 112, 147, 0.4); }
+    .card-fem .icon { color: #d87093; text-shadow: 0 0 20px rgba(216, 112, 147, 0.6); }
+
+    .card-masc { border-color: rgba(41, 128, 185, 0.4); }
+    .card-masc:hover { border-color: #2980b9; box-shadow: 0 20px 60px rgba(41, 128, 185, 0.4); }
+    .card-masc .icon { color: #4facfe; text-shadow: 0 0 20px rgba(79, 172, 254, 0.6); }
+
+    .card .icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      transition: transform 0.3s;
+    }
+    .card:hover .icon { transform: scale(1.15) rotate(-5deg); }
+
+    .card h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #f0e6d3;
+    }
+    .card p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 25px;
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 36px;
+      border-radius: 60px;
+      font-weight: 800;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .card-fem .btn { background: linear-gradient(135deg, #b8446a, #d87093); color: #fff; }
+    .card-masc .btn { background: linear-gradient(135deg, #1a5276, #4facfe); color: #fff; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #8899aa;
+    }
+    footer a {
+      color: #e8b84b;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+    footer a:hover { color: #ffd700; text-decoration: underline; }
+
+    /* ===== ANIMACIONES ===== */
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes entradaCard { to { opacity: 1; transform: translateY(0); } }
+    @keyframes brillo {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 700px) {
+      header h1 { font-size: 2rem; }
+      .card { padding: 30px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <img src="https://i.imgur.com/HbKo42m.png" alt="Sibarita Sport Club">
+      <h1>🏆 Derby de los Ases</h1>
+      <p>Copa Navidad 2026 · Categoría B</p>
+    </header>
+
+    <div class="cards-grid">
+      <!-- Tarjeta Femenina -->
+      <a href="derby_femenino.html" class="card card-fem">
+        <div class="icon">👩</div>
+        <h2>Femenino</h2>
+        <p>Los 2 mejores arrimes y boches por equipo. <br><strong>Clasificadas al Derby.</strong></p>
+        <span class="btn">Ingresar</span>
+      </a>
+
+      <!-- Tarjeta Masculina -->
+      <a href="derby_masculino.html" class="card card-masc">
+        <div class="icon">👨</div>
+        <h2>Masculino</h2>
+        <p>Los 2 mejores arrimes y boches por equipo. <br><strong>Clasificados al Derby.</strong></p>
+        <span class="btn">Ingresar</span>
+      </a>
+    </div>
+
+    <footer>
+      <p><a href="index.html">← Volver al Portal Oficial</a></p>
+      <p style="margin-top: 10px; font-size: 0.8rem;">Desarrollado por MSc. Orlando Silva</p>
+    </footer>
+  </div>
+
+</body>
+</html>
