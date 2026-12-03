@@ -118,7 +118,7 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 
   <div class="derby-intro">
     <strong>🎯 ¿Cómo funciona?</strong> Antes de la gran final, <strong>Sibarita Sport Club</strong> presenta el <strong>Derby de los Ases</strong>, una competencia de pruebas extremas de arrime y boche.
-    De cada equipo, se publican los <strong>3 mejores</strong> según estadísticas (mínimo 50 intentos), pero <strong>solo los 2 primeros</strong> (<span class="badge-derby">🏅 Convocados</span>) participan en el Derby.
+    De cada equipo, se publican los <strong>3 mejores</strong> según estadísticas, pero <strong>solo los 2 primeros</strong> (<span class="badge-derby">🏅 Convocados</span>) participan en el Derby.
     El tercero (<span class="badge-reserva">📋 Reserva</span>) se incluye como reconocimiento y suplente.
     <br><span style="color:#b45309; font-style:italic;">Texto en ámbar cursiva</span> = jugadora con menos de 50 intentos (incluida para completar el Top 3).
   </div>
@@ -151,8 +151,7 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
     </div>
 
     <div class="footer-nota">
-      ⚡ Mínimo de <strong>50 intentos</strong> para considerar estadística consistente.
-      <span class="leyenda">Texto en ámbar cursiva</span> = menos de 50 intentos.
+      ⚡ <strong>1er Mejor:</strong> Mínimo 50 intentos | <strong>2do Mejor:</strong> Mínimo 30 intentos | <strong>3er Mejor:</strong> Sin límite (ámbar cursiva).
       🏅 <strong>Convocados</strong> = Top 1 y Top 2 participan en el Derby de los Ases.
       📋 <strong>Reserva</strong> = Top 3 (reconocimiento y suplencia).
     </div>
@@ -189,7 +188,9 @@ const TEAMS = [
   {n:"Team Frutas", c:"Femenino", g:"G2", p:["Yusbelis Chirinos","Luz Maria Paez","María Gaona","Gehiliz Rodríguez","Esmeralda Mercado","María Delgado","María Elcy Noriega","Diana Oropeza","Yenny Yamilet Vargas Sira"]}
 ];
 
-const MIN_INTENTOS = 50;
+// Reglas de intentos
+const MIN_1ER = 50; // Mínimo para el 1er puesto
+const MIN_2DO = 30; // Mínimo para el 2do puesto
 let STATS = {};
 let DATOS_PDF = { arr: [], boc: [] };
 
@@ -212,38 +213,37 @@ function acumularStats(porPartido) {
   return acc;
 }
 
-// LÓGICA CORREGIDA: Solo los que tienen 50+ pueden ser CONV.
-// Si no hay suficientes con 50+, los puestos CONV quedan vacíos y se llenan con "—",
-// pasando a las de menos intentos directamente a RES.
+// NUEVA LÓGICA DE SELECCIÓN
 function top3(lista, campoPct, campoTotal) {
   const conDatos = lista.filter(j => j[campoTotal] > 0);
   
-  // 1. Filtrar y ordenar a los que SÍ cumplen el mínimo
-  const cumplen = conDatos.filter(j => j[campoTotal] >= MIN_INTENTOS);
-  cumplen.sort((a,b) => {
+  // Ordenar TODOS por % y luego por intentos
+  conDatos.sort((a,b) => {
     if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
     return b[campoTotal] - a[campoTotal];
   });
 
-  // 2. Filtrar y ordenar a los que NO cumplen
-  const noCumplen = conDatos.filter(j => j[campoTotal] < MIN_INTENTOS);
-  noCumplen.sort((a,b) => {
-    if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
-    return b[campoTotal] - a[campoTotal];
-  });
+  let elegidos = [];
+  let usados = new Set();
 
-  // 3. Asignar puestos
-  let resultado = [];
-  // Top 1 (CONV)
-  if (cumplen.length > 0) resultado.push(cumplen.shift()); else resultado.push(null);
-  // Top 2 (CONV)
-  if (cumplen.length > 0) resultado.push(cumplen.shift()); else resultado.push(null);
-  // Top 3 (RES): El mejor de los que no cumplen, o el 3ro de los que sí cumplen
-  if (noCumplen.length > 0) resultado.push(noCumplen.shift());
-  else if (cumplen.length > 0) resultado.push(cumplen.shift());
-  else resultado.push(null);
+  // 1er Mejor: Buscar el primero que tenga >= 50
+  let p1 = conDatos.find(j => j[campoTotal] >= MIN_1ER);
+  if (p1) { elegidos.push(p1); usados.add(p1); }
 
-  return resultado;
+  // 2do Mejor: Buscar el siguiente que tenga >= 30 (o >= 50 si no hay de 30)
+  // Priorizamos los de 50+ primero, luego los de 30+
+  let p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_1ER);
+  if (!p2) p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_2DO);
+  if (p2) { elegidos.push(p2); usados.add(p2); }
+
+  // 3er Mejor: Cualquiera que quede (el mejor % restante), sin importar intentos
+  let p3 = conDatos.find(j => !usados.has(j));
+  if (p3) { elegidos.push(p3); usados.add(p3); }
+
+  // Si por alguna razón faltan (ej. solo hay 2 jugadoras en el equipo), rellenamos con null
+  while (elegidos.length < 3) elegidos.push(null);
+
+  return elegidos;
 }
 
 function agruparPorEquipo() {
@@ -290,7 +290,6 @@ function renderTabla(disciplina) {
     const lista = porEquipo[t.n] || [];
     const t3 = top3(lista, cPct, cT);
     
-    // Si el equipo no tiene NINGUNA estadística, no lo mostramos
     if (t3.every(x => x === null)) return;
     conDatos++;
 
@@ -301,7 +300,7 @@ function renderTabla(disciplina) {
       if (!j) return `<td style="color:#cbd5e1;font-size:10px;">—</td>`;
       
       const pct = j[cPct].toFixed(0);
-      const bajo = j[cT] < MIN_INTENTOS;
+      const bajo = j[cT] < MIN_1ER; // Si tiene menos de 50, va en ámbar cursiva
       const esConv = i < 2;
       const clase = esConv ? 'convocado' : 'reserva';
       const tag = esConv ? 'CONV' : 'RES';
@@ -383,7 +382,6 @@ document.getElementById('btn-pdf').addEventListener('click', function() {
   const pageWidth = doc.internal.pageSize.getWidth();
   let yPos = 15;
 
-  // Título
   doc.setFontSize(18);
   doc.setTextColor(15, 23, 42);
   doc.text('Derby de los Ases', 14, yPos);
@@ -394,17 +392,15 @@ document.getElementById('btn-pdf').addEventListener('click', function() {
   doc.text('Copa Navidad 2026 · Categoría B · Femenino', 14, yPos);
   yPos += 8;
 
-  // Intro
   doc.setFontSize(8);
   doc.setTextColor(30, 41, 59);
-  const introText = doc.splitTextToSize('Mínimo de 50 intentos para considerar estadística consistente. Solo los 2 primeros (CONV) participan en el Derby. El 3ro (RES) es reserva. Texto en ámbar cursiva = menos de 50 intentos.', pageWidth - 28);
+  const introText = doc.splitTextToSize('1er Mejor: Mínimo 50 intentos. 2do Mejor: Mínimo 30 intentos. 3er Mejor: Sin límite (ámbar cursiva). Solo los 2 primeros (CONV) participan en el Derby.', pageWidth - 28);
   doc.text(introText, 14, yPos);
   yPos += (introText.length * 4) + 4;
 
   const dibujarTabla = (titulo, datos, colorHeader) => {
     if (yPos > 170) { doc.addPage(); yPos = 15; }
 
-    // Título de sección
     doc.setFillColor(...colorHeader);
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(12);
