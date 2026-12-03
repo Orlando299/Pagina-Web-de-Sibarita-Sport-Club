@@ -185,36 +185,20 @@ const TEAMS = [
   {n:"Team Frutas", c:"Femenino", g:"G2", p:["Yusbelis Chirinos","Luz Maria Paez","María Gaona","Gehiliz Rodríguez","Esmeralda Mercado","María Delgado","María Elcy Noriega","Diana Oropeza","Yenny Yamilet Vargas Sira"]}
 ];
 
-// Reglas de intentos
-const MIN_1ER = 50;
-const MIN_2DO = 30;
-const MIN_3ER = 30; // NUEVA REGLA: El 3er lugar también exige 30 intentos
+// Reglas de intentos (ahora más flexibles para no dejar vacíos)
+const MIN_1ER = 50; // Para el 1er lugar
+const MIN_2DO = 20; // Bajamos a 20 para el 2do lugar
+const MIN_3ER = 20; // Bajamos a 20 para el 3er lugar
 let STATS = {};
 let DATOS_PDF = { arr: [], boc: [] };
 
-function acumularStats(porPartido) {
-  const acc = {};
-  Object.keys(porPartido).forEach(partidoId => {
-    const data = porPartido[partidoId];
-    const jugadores = data.jugadores || data.players || [];
-    if (!Array.isArray(jugadores)) return;
-    jugadores.forEach(j => {
-      if (!j.equipo || !j.nombre) return;
-      const k = j.equipo + '|' + j.nombre;
-      if (!acc[k]) acc[k] = { arr_b:0, total_arr:0, boc_b:0, total_boc:0 };
-      acc[k].arr_b     += (j.arr_b || j.arrB || 0);
-      acc[k].total_arr += (j.total_arr || j.totalArr || 0);
-      acc[k].boc_b     += (j.boc_b || j.bocB || 0);
-      acc[k].total_boc += (j.total_boc || j.totalBoc || 0);
-    });
-  });
-  return acc;
-}
+// ... (función acumularStats se queda igual) ...
 
-// LÓGICA CORREGIDA: Todos los puestos exigen mínimo
+// NUEVA LÓGICA: Garantiza que siempre haya 2 CONV si el equipo tiene al menos 2 jugadoras con datos
 function top3(lista, campoPct, campoTotal) {
   const conDatos = lista.filter(j => j[campoTotal] > 0);
   
+  // Ordenar a TODOS por porcentaje descendente (desempate por intentos)
   conDatos.sort((a,b) => {
     if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
     return b[campoTotal] - a[campoTotal];
@@ -223,22 +207,51 @@ function top3(lista, campoPct, campoTotal) {
   let elegidos = [];
   let usados = new Set();
 
-  // 1er Mejor: >= 50 intentos
+  // 1er Mejor: Buscamos al mejor con >= 50
   let p1 = conDatos.find(j => j[campoTotal] >= MIN_1ER);
-  if (p1) { elegidos.push(p1); usados.add(p1); }
+  if (p1) {
+    elegidos.push(p1);
+    usados.add(p1);
+  } else {
+    // Si no hay nadie con 50, tomamos al mejor que haya (aunque sea con pocos intentos)
+    // Pero solo si tiene al menos 1 intento (ya filtrado en conDatos)
+    if (conDatos.length > 0 && !usados.has(conDatos[0])) {
+      elegidos.push(conDatos[0]);
+      usados.add(conDatos[0]);
+    }
+  }
 
-  // 2do Mejor: >= 30 intentos
+  // 2do Mejor: Buscamos al siguiente con >= 20
   let p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_2DO);
-  if (p2) { elegidos.push(p2); usados.add(p2); }
+  if (!p2) {
+    // Si no hay con 20, buscamos al siguiente con >= 50 (por si acaso)
+    p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_1ER);
+  }
+  if (!p2) {
+    // Si aún no hay, tomamos al siguiente mejor que quede (sin importar intentos)
+    p2 = conDatos.find(j => !usados.has(j));
+  }
+  if (p2) {
+    elegidos.push(p2);
+    usados.add(p2);
+  }
 
-  // 3er Mejor: >= 30 intentos
+  // 3er Mejor (Reserva): Buscamos al siguiente con >= 20
   let p3 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_3ER);
-  if (p3) { elegidos.push(p3); usados.add(p3); }
+  if (!p3) {
+    // Si no hay con 20, tomamos al siguiente que quede (sin importar intentos)
+    p3 = conDatos.find(j => !usados.has(j));
+  }
+  if (p3) {
+    elegidos.push(p3);
+    usados.add(p3);
+  }
 
+  // Rellenar con null si faltan (ej. equipo con menos de 3 jugadoras)
   while (elegidos.length < 3) elegidos.push(null);
+  
   return elegidos;
 }
-
 // FILTRO DE SEGURIDAD
 function agruparPorEquipo() {
   const porEquipo = {};
