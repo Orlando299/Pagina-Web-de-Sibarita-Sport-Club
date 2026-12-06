@@ -709,59 +709,79 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     return MATCHES_BRACKET[cat].map(m => ({ ...m }));
   }
 
-  function renderBracketMatch(match, cat) {
-    const teams = getBracketTeams(match, cat);
-    const br = BRACKET[match.id];
-    const done = br && br.status === 'done';
-    const wA = done && br.scoreA > br.scoreB;
-    const wB = done && br.scoreB > br.scoreA;
+function renderBracketMatch(match, cat) {
+  const teams = getBracketTeams(match, cat);
+  const br = BRACKET[match.id];
+  const done = br && br.status === 'done';
+  const wA = done && br.scoreA > br.scoreB;
+  const wB = done && br.scoreB > br.scoreA;
+  const mv = MVP_F2[match.id];
 
-    const esPlaceholder = (t) => !t || t.includes('Ganador') || t.includes('Perdedor') || t.includes('Por definir') || t === '?';
-    const canPlay = !esPlaceholder(teams.a) && !esPlaceholder(teams.b);
+  const esPlaceholder = (t) => !t || t.includes('Ganador') || t.includes('Perdedor') || t.includes('Por definir') || t === '?';
+  const canPlay = !esPlaceholder(teams.a) && !esPlaceholder(teams.b);
 
-    let html = `<div class="bracket-match ${match.r === 'FINAL' ? 'final' : match.r === 'THIRD' ? 'third' : ''}">`;
-    html += `<div class="bracket-team ${wA ? 'winner' : done ? 'loser' : ''}">
-      <span class="name">${teams.a}</span>
-      ${done ? `<span class="score">${br.scoreA}</span>` : ''}
+  // Título de ronda para mostrar en la cabecera de la tarjeta
+  const rondaLabel = {
+    QF: 'Cuartos de Final',
+    SF: 'Semifinal',
+    FINAL: 'Gran Final',
+    THIRD: '3er y 4to Lugar'
+  }[match.r] || '';
+
+  let inner = '';
+  if (done) {
+    // === MISMO ESTILO QUE FASE REGULAR ===
+    inner = `<div style="display:flex;align-items:center;gap:5px;justify-content:center;">
+      <span class="ss ${wA?'':'l'}">${br.scoreA}</span><span class="sep">—</span><span class="ss ${wB?'':'l'}">${br.scoreB}</span>
+    </div>
+    <div style="text-align:center;margin-top:4px;">
+      <span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓ Final</span>
+      <button onclick="editarBracket('${match.id}')" style="background:transparent;border:none;color:var(--primary);font-size:12px;cursor:pointer;margin-left:5px;" title="Editar resultado">✏️</button>
+      <button onclick="borrarBracket('${match.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;margin-left:2px;">✕</button>
     </div>`;
-    html += `<div class="bracket-vs">VS</div>`;
-    html += `<div class="bracket-team ${wB ? 'winner' : done ? 'loser' : ''}">
-      <span class="name">${teams.b}</span>
-      ${done ? `<span class="score">${br.scoreB}</span>` : ''}
-    </div>`;
 
-    if (match.d && match.d !== 'Por definir') {
-      html += `<div class="bracket-meta">📅 ${match.d} ${match.h || ''} ${match.f && match.f !== 'Por definir' ? '· ' + match.f : ''}</div>`;
-    }
-
-    if (done) {
-      html += `<div class="bracket-meta">✅ Finalizado</div>`;
-      const mv = MVP_F2[match.id];
-      if (mv) {
-        html += `<div style="background:var(--primary)22; border:1px solid var(--border); border-radius:6px; padding:4px 8px; margin-top:4px; display:flex; align-items:center; gap:6px; font-size:10px;">
-          <span>🏅</span><span style="color:var(--primary);font-weight:bold;">${mv.name}</span><span style="color:var(--text-muted);">(${mv.team})</span>
-        </div>`;
-      } else {
-        html += `<button onclick="abrirModalMVP('${match.id}')" style="width:100%; margin-top:4px; padding:4px; background:transparent; border:1px dashed var(--primary); border-radius:6px; color:var(--primary); font-weight:bold; font-size:10px; cursor:pointer; font-family:inherit;">⭐ Asignar MVP</button>`;
-      }
-      html += `<div style="text-align:center;margin-top:4px;">
-        <button onclick="editarBracket('${match.id}')" style="background:transparent;border:none;color:var(--primary);font-size:11px;cursor:pointer;" title="Editar">✏️</button>
-        <button onclick="borrarBracket('${match.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;">✕</button>
+    if (mv) {
+      inner += `<div style="background:var(--primary)22; border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-top:6px; display:flex; align-items:center; gap:8px; text-align:left;">
+        <span style="font-size:16px;">🏅</span>
+        <div>
+          <div style="font-size:8px; color:var(--primary); font-weight:bold; text-transform:uppercase;">MVP del Partido</div>
+          <div style="font-size:11px; color:var(--text); font-weight:bold;">${mv.name}</div>
+          <div style="font-size:9px; color:var(--text-muted);">${mv.team}</div>
+        </div>
       </div>`;
-    } else if (canPlay) {
-      html += `<div class="bracket-inputs">
+    } else {
+      inner += `<button onclick="abrirModalMVP('${match.id}')" style="width:100%; margin-top:6px; padding:6px; background:transparent; border:1px dashed var(--primary); border-radius:7px; color:var(--primary); font-weight:bold; font-size:11px; cursor:pointer; font-family:inherit;">⭐ Asignar MVP</button>`;
+    }
+  } else if (canPlay) {
+    // === MISMO ESTILO QUE FASE REGULAR ===
+    inner = `<div class="srow">
         <input class="sinp" id="bA${match.id}" type="number" min="0" max="20" placeholder="0">
         <span class="sep">—</span>
         <input class="sinp" id="bB${match.id}" type="number" min="0" max="20" placeholder="0">
       </div>
-      <button class="bracket-save-btn" onclick="guardarBracket('${match.id}')">💾 Guardar</button>`;
-    } else {
-      html += `<div class="bracket-meta">⏳ Pendiente de sorteo / clasificados</div>`;
-    }
-
-    html += `</div>`;
-    return html;
+      <button class="sbtn" onclick="guardarBracket('${match.id}')">💾 Guardar</button>`;
+  } else {
+    inner = `<div style="text-align:center; padding:8px; color:var(--text-muted); font-size:10px; font-style:italic;">⏳ Pendiente de sorteo / clasificados</div>`;
   }
+
+  // Fecha formateada igual que fase regular
+  const fechaStr = (match.d && match.d !== 'Por definir')
+    ? `📅 ${match.d} ${match.h || ''}${match.f && match.f !== 'Por definir' ? ' · ' + match.f : ''}`
+    : `📅 Por definir`;
+
+  // Tarjeta con el mismo estilo .mc que la fase regular
+  return `<div class="mc" style="${match.r === 'FINAL' ? 'border:1px solid var(--gold);' : match.r === 'THIRD' ? 'border:1px solid var(--bronze);' : ''}">
+    <div class="mm">
+      <span>${fechaStr}</span>
+      <span style="font-size:9px; color:var(--primary); font-weight:bold; text-transform:uppercase;">${rondaLabel}</span>
+    </div>
+    <div class="mteams">
+      <div class="tn" style="color:${wA?'var(--primary)':''}">${teams.a}</div>
+      <div class="vb">${inner}</div>
+      <div class="tn" style="color:${wB?'var(--primary)':''}">${teams.b}</div>
+    </div>
+  </div>`;
+}
 
   function rBrackets() {
     const cat = F.bCat;
