@@ -15,6 +15,7 @@
   --bg:#0a1a2c; --bg-grad-1:#0f2438; --bg-grad-2:#08121f;
   --card:#0f2438; --card-2:#16213e; --border:#2ecc7155;
   --text:#e8f0f8; --text-muted:#94a3b8;
+  --gold:#ffd700; --bronze:#cd7f32;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); font-family: 'Segoe UI', Arial, sans-serif; color: var(--text); max-width: 430px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
@@ -73,6 +74,7 @@ body { background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); 
 .sr-bg { position: absolute; top: 0; left: 0; height: 100%; background: #2ecc7122; z-index: 0; transition: width 1s ease-in-out; }
 .sr-content { position: relative; z-index: 1; display: flex; align-items: center; width: 100%; gap: 6px; }
 .rb { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; flex-shrink: 0; background: var(--card); color: var(--text-muted); }
+.rb.clasif { background: var(--primary); color: #000; }
 .sv { font-size: 11px; font-weight: bold; color: var(--text); }
 .sh { font-size: 8px; color: var(--primary); font-weight: bold; }
 .scols { display: flex; gap: 4px; }
@@ -82,10 +84,20 @@ body { background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); 
 .bracket-container { display: flex; flex-direction: column; gap: 15px; }
 .bracket-round { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
 .bracket-round h3 { font-size: 12px; color: var(--primary); text-align: center; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
-.bracket-match { display: flex; align-items: center; justify-content: space-between; background: var(--card-2); padding: 8px; border-radius: 6px; margin-bottom: 6px; border: 1px dashed var(--border); }
-.bracket-team { flex: 1; font-size: 11px; font-weight: bold; text-align: center; }
-.bracket-vs { font-size: 10px; color: var(--text-muted); padding: 0 8px; font-weight: bold; }
+.bracket-match { background: var(--card-2); padding: 8px; border-radius: 6px; margin-bottom: 8px; border: 1px dashed var(--border); }
+.bracket-match.final { border-color: var(--gold); background: rgba(255, 215, 0, 0.08); }
+.bracket-match.third { border-color: var(--bronze); background: rgba(205, 127, 50, 0.08); }
+.bracket-team { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: bold; padding: 3px 0; }
+.bracket-team .name { flex: 1; text-align: left; }
+.bracket-team .score { min-width: 22px; text-align: center; font-size: 14px; color: var(--primary); }
+.bracket-team.winner .name { color: var(--primary); }
+.bracket-team.loser .name { color: var(--text-muted); }
+.bracket-vs { font-size: 9px; color: var(--text-muted); text-align: center; padding: 2px 0; font-weight: bold; }
 .bracket-placeholder { color: var(--text-muted); font-style: italic; }
+.bracket-meta { font-size: 9px; color: var(--text-muted); text-align: center; margin-top: 4px; }
+.bracket-inputs { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
+.bracket-inputs .sinp { width: 38px; height: 30px; font-size: 15px; }
+.bracket-save-btn { width: 100%; margin-top: 6px; padding: 6px; background: var(--primary); border: none; border-radius: 7px; color: #000; font-weight: bold; font-size: 11px; cursor: pointer; font-family: inherit; }
 
 /* ===== MODAL MVP ===== */
 .modal-mvp { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 3000; overflow-y: auto; padding: 20px; box-sizing: border-box; }
@@ -219,7 +231,7 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDXIPkeLn5oVn_q-NO1Xm7tc9E6MPfU-cU",
@@ -232,35 +244,36 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  // CLASIFICADOS
+  // ============================================================
+  // CLASIFICADOS (grupos A y B) — solo para la tabla de fase regular
+  // ============================================================
   const CLASIFICADOS = {
     Femenino: {
-      G1: ["Chikas B", "Corpoelec", "Auto Tapicería Veliz", "Jujure (Educadoras)", "Virtud Femenina", "New Family"], 
+      G1: ["Chikas B", "Corpoelec", "Auto Tapicería Veliz", "Jujure (Educadoras)", "Virtud Femenina", "New Family"],
       G2: ["Divinas", "Team Frutas", "Las Triunfadoras", "Las Queen", "T-Teen Club", "Repostería el Ponque"]
     },
     Masculino: {
-      G1: ["Pintucal", "Sibarita", "Team JM&JA", "Cultivar", "Servihidra", "Poder Justiciable", "La 23 de Araure"], 
+      G1: ["Pintucal", "Sibarita", "Team JM&JA", "Cultivar", "Servihidra", "Poder Justiciable", "La 23 de Araure"],
       G2: ["Exasa", "Triunfadores", "Deportivo Guaimaral", "Micro PC", "Feria Bolivariana", "Remodica", "La 1"]
     }
   };
 
-  // ROSTERS (PLANTILLAS PARA EL MVP)
+  // ============================================================
+  // ROSTERS (para MVP)
+  // ============================================================
   const ROSTERS = {
-    // Femenino G1
     "Chikas B": ["Nathalia Garcia","Maria Escalante","Alejandra Meza","Marianni Torres","Osmery Rodriguez","Desire Caballero","Gilian Renjifo","Vanessa Lugo","Berly Salazar","Marbella Suarez"],
     "Corpoelec": ["Nitza Zabaleta","Yuly Alvarez","Yunibel Rodriguez","Denny Cesar","Yacelis Timaure","Dione Cesar","Adela Guedez"],
     "Auto Tapicería Veliz": ["Yelitza Pineda","Yahidith Cedeño","Amada Perez","Jennifer Salazar","Yajaira Martinez","Genesis Muñoz","Rocio Sanchez","Celenenny Mujica","Maria Elizabeth Castillo","Jeanmary Salcedo","Damaris Castillo"],
     "Jujure (Educadoras)": ["Karina Morles","Leudini Torres","Keila Valderrama","Luissanna Rodriguez","Maria Vivas","Irene De Vicent","Lisbeth Barco","Dulce Torrealba","Marelis Marchan","Jannellys Dudamel"],
     "Virtud Femenina": ["Carolin Arocha","Luisamar Peña","Mirelys Mendoza","Romi Arapé","Karla Reyes","Josmayfe Alvarado","Maria Morles","Esther Sanchez","Yohana Coronel","Ana Luisa Mendoza"],
     "New Family": ["Sara Menoni","Maria Rodriguez","Yusbelis Valenzuela","Nair Herrera","Carolina Jaimes","Maria Carreno","Sol Rodriguez","Glenda Reyes","Liseth Palma","Camelia Suárez"],
-    // Femenino G2
     "Divinas": ["Sandra Delgado","Dagmary Juarez","Bárbara Narvaez","Ida Guevara","Maribel Goyo","Rosandrys Yepez","Yamiletsi Colina","Karla Rodriguez","Celia Lucero de Rodriguez","Magaly Parra","Mar Suarez"],
     "Team Frutas": ["Yusbelis Chirinos","Luz Maria Paez","María Gaona","Gehiliz Rodríguez","Esmeralda Mercado","María Delgado","María Elcy Noriega","Diana Oropeza","Yenny Yamilet Vargas Sira"],
     "Las Triunfadoras": ["Karelis Aguilar","Luisa Arrieta","Cresky Pérez","Yanet Vetancour","Juana Pérez","Yanireth torres","Oliennes Ramirez","Evelin Angulo","Belkis Duran","Fanny Pérez"],
     "Las Queen": ["Gimenez Hilda","Almao Petra","Febres Graciela","Yustiz Deyanira","Cadevillas Nellis","Méndez Gloria","Sira Marbelis","De Rodríguez Rosa Lugo","Almazán Vilmania","Linarez Marisela"],
     "T-Teen Club": ["Norky Alvarez","Rondon Livia","Juana Sanchez","Milagro Morán","Yorgelis Torrez","Perez Tania","Sanchez Patricia","Mezher Diana","Segura Vilma","Hernandez Florinda","Betzi Pérez","Doraida González"],
     "Repostería el Ponque": ["Lisbeth Vasquez","Nayelis Valera","Nayeska Vasquez","Joalvicmar Aguirre","Lenmarys Montes","Ana Tovar","Nairobis Suárez","Marelis Carrillo","Sandra Carmona","Yaritza Caruci"],
-    // Masculino G1
     "Pintucal": ["Angel Figueroa","Juan Figueroa","Roberto Martinez","Mackiver Sanchez","Yolbert Suarez","Carlos Caro","Amilcar Garrido"],
     "Sibarita": ["Eleazar Lezama","Jaime Paez","Egar Leonardo Sánchez","José Gregorio Salazar Vasquez","José Villegas","Fernando Antonio Perozo","Jesus Perozo","Leon Salazar","Orlando Silva","Virgilio Mora","Juan Sira"],
     "Team JM&JA": ["Juan Alvarado","José Hernández","Saul Fonseca","Jesús Pérez","Miguel Parra","Miguel Rodríguez","Alexis Martínez","Yeritzon Ballester","Miguel Duque"],
@@ -268,7 +281,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     "Servihidra": ["Pacheco Henry","Rodriguez Jose","Melendez Atahualpa","Orozco Gustavo","Vicent Theoscar","Cordero Jose","Dudamel Numan","Colmenarez Leonardo","Gonzalez Giovanni"],
     "Poder Justiciable": ["Daniel Roman","Honorio Peroza","Jhonny Oviedo","Alfonso Delgado","Jonathan Cedeño","Tony Pérez","Oscar De Santis","Jose Fernández","Javier Antonio Torrealba Gonzalez"],
     "La 23 de Araure": ["González Alfredo","Torrealba Toribio","Nadal Ronald","Leal Angel","Álvarez Yeiker","Pedraza Cesar","Suarez Jorge","Rodriguez José","Sánchez Gregorio"],
-    // Masculino G2
     "Exasa": ["Rodolfo Jara","Luis Hurtado","Jorge Sierralta","Orlando Rodriguez","José Mendez","Luis Sierralta","Arpaia Marcos","Adder Matute","Hector Reyes","Jorge Perez","John Marzatteli","Odulio Torreabla"],
     "Triunfadores": ["Saul Rine","Yeiso Fana","Jose Gil","Jose Leal","Joan Cano","Luis Sequera","Antony Gonzalez","Jorge Vasquez","Yoama Vasquez","Alexis Mendoza","Victor Sanchez","Jesos Hernandez","Jesus Meléndez"],
     "Deportivo Guaimaral": ["Yovanny Escalona","Jose Salas","Eligio Escalona","Jose manuel Vivas","Cruz Alejandro Linarez","Calo Linarez","Feliz Lopez","Nicola Rodriguez","Yohander Linarez","Ciro Escalona","Jose Gregorio Escalona","Rubén Ortiz"],
@@ -278,7 +290,9 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     "La 1": ["Jose Felix Rodríguez Bazan","Luis Gutiérrez","Alfredo Ceppo","Jose Ramón Suárez Vargas","Kevin Matheus","Adelis Javier Cazu González","Victor Felipe Colmenarez Fernández","Pedro Nelo","Eiderzon Nelo"]
   };
 
-  // MATCHES
+  // ============================================================
+  // PARTIDOS FASE REGULAR (F2-S1 a F2-S4)
+  // ============================================================
   const MATCHES_F2 = [
     // F2-S1
     { id: "F2-F-01", c: "Femenino",  g: "F2", w: "F2-S1", a: "New Family", b: "Repostería el Ponque", d: "13/11/2026", h: "8:30pm", f: "Cancha 1" },
@@ -288,7 +302,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "F2-M-06", c: "Masculino", g: "F2", w: "F2-S1", a: "Deportivo Guaimaral", b: "Cultivar", d: "14/11/2026", h: "8:30pm", f: "Cancha 3" },
     { id: "F2-F-03", c: "Femenino",  g: "F2", w: "F2-S1", a: "T-Teen Club", b: "Chikas B", d: "15/11/2026", h: "4:00pm", f: "Cancha 1" },
     { id: "F2-F-04", c: "Femenino",  g: "F2", w: "F2-S1", a: "Jujure (Educadoras)", b: "Repostería el Ponque", d: "15/11/2026", h: "6:00pm", f: "Cancha 1" },
-
     // F2-S2
     { id: "F2-F-06", c: "Femenino",  g: "F2", w: "F2-S2", a: "Auto Tapicería Veliz", b: "Repostería el Ponque", d: "18/11/2026", h: "6:00pm", f: "Cancha 1" },
     { id: "F2-F-07", c: "Femenino",  g: "F2", w: "F2-S2", a: "T-Teen Club", b: "Corpoelec", d: "18/11/2026", h: "6:00pm", f: "Cancha 2" },
@@ -317,7 +330,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "F2-F-17", c: "Femenino",  g: "F2", w: "F2-S2", a: "Virtud Femenina", b: "Team Frutas", d: "22/11/2026", h: "6:00pm", f: "Cancha 1" },
     { id: "F2-M-21", c: "Masculino", g: "F2", w: "F2-S2", a: "Remodica", b: "Pintucal", d: "22/11/2026", h: "6:00pm", f: "Cancha 2" },
     { id: "F2-M-22", c: "Masculino", g: "F2", w: "F2-S2", a: "Exasa", b: "Sibarita", d: "22/11/2026", h: "6:00pm", f: "Cancha 3" },
-
     // F2-S3
     { id: "F2-F-18", c: "Femenino",  g: "F2", w: "F2-S3", a: "Auto Tapicería Veliz", b: "Las Queen", d: "25/11/2026", h: "6:00pm", f: "Cancha 1" },
     { id: "F2-M-23", c: "Masculino", g: "F2", w: "F2-S3", a: "Deportivo Guaimaral", b: "Pintucal", d: "25/11/2026", h: "6:00pm", f: "Cancha 2" },
@@ -347,7 +359,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "F2-F-28", c: "Femenino",  g: "F2", w: "F2-S3", a: "Auto Tapicería Veliz", b: "Team Frutas", d: "29/11/2026", h: "6:00pm", f: "Cancha 1" },
     { id: "F2-F-29", c: "Femenino",  g: "F2", w: "F2-S3", a: "New Family", b: "Las Triunfadoras", d: "29/11/2026", h: "6:00pm", f: "Cancha 2" },
     { id: "F2-M-38", c: "Masculino", g: "F2", w: "F2-S3", a: "La 1", b: "Sibarita", d: "29/11/2026", h: "6:00pm", f: "Cancha 3" },
-
     // F2-S4
     { id: "F2-M-39", c: "Masculino", g: "F2", w: "F2-S4", a: "La 1", b: "Pintucal", d: "02/12/2026", h: "6:00pm", f: "Cancha 1" },
     { id: "F2-M-40", c: "Masculino", g: "F2", w: "F2-S4", a: "Servihidra", b: "Exasa", d: "02/12/2026", h: "6:00pm", f: "Cancha 2" },
@@ -374,8 +385,45 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "F2-F-38", c: "Femenino",  g: "F2", w: "F2-S4", a: "Repostería el Ponque", b: "Chikas B", d: "04/12/2026", h: "4:00pm", f: "Cancha 3" },
   ];
 
-  let R = {}; 
+  // ============================================================
+  // PARTIDOS DE ELIMINATORIAS
+  // Cuartos: equipos y fechas reales confirmadas
+  // Semis: placeholders hasta que se sorteen
+  // ============================================================
+  const MATCHES_BRACKET = {
+    Femenino: [
+      // Cuartos — Sábado 05/12/2026
+      { id: "F2-F-QF1", c: "Femenino", r: "QF", a: "Corpoelec", b: "Repostería el Ponque", d: "05/12/2026", h: "8:30pm", f: "Por definir" },
+      { id: "F2-F-QF2", c: "Femenino", r: "QF", a: "Jujure (Educadoras)", b: "T-Teen Club", d: "05/12/2026", h: "8:30pm", f: "Por definir" },
+      // Cuartos — Domingo 06/12/2026
+      { id: "F2-F-QF3", c: "Femenino", r: "QF", a: "Chikas B", b: "Team Frutas", d: "06/12/2026", h: "8:30pm", f: "Por definir" },
+      { id: "F2-F-QF4", c: "Femenino", r: "QF", a: "Las Queen", b: "Auto Tapicería Veliz", d: "06/12/2026", h: "8:30pm", f: "Por definir" },
+      // Semis — Por sorteo
+      { id: "F2-F-SF1", c: "Femenino", r: "SF", a: "Ganador QF (sorteo)", b: "Ganador QF (sorteo)", d: "Por definir", h: "", f: "" },
+      { id: "F2-F-SF2", c: "Femenino", r: "SF", a: "Ganador QF (sorteo)", b: "Ganador QF (sorteo)", d: "Por definir", h: "", f: "" },
+      // Final y 3er lugar
+      { id: "F2-F-FINAL", c: "Femenino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Por definir", h: "", f: "" },
+      { id: "F2-F-THIRD", c: "Femenino", r: "THIRD", a: "Perdedor SF1", b: "Perdedor SF2", d: "Por definir", h: "", f: "" }
+    ],
+    Masculino: [
+      // Cuartos — Sábado 05/12/2026
+      { id: "F2-M-QF1", c: "Masculino", r: "QF", a: "Cultivar", b: "Micro PC", d: "05/12/2026", h: "8:30pm", f: "Por definir" },
+      { id: "F2-M-QF2", c: "Masculino", r: "QF", a: "Team JM&JA", b: "Deportivo Guaimaral", d: "05/12/2026", h: "8:30pm", f: "Por definir" },
+      // Cuartos — Domingo 06/12/2026
+      { id: "F2-M-QF3", c: "Masculino", r: "QF", a: "Sibarita", b: "Feria Bolivariana", d: "06/12/2026", h: "8:30pm", f: "Por definir" },
+      { id: "F2-M-QF4", c: "Masculino", r: "QF", a: "Remodica", b: "Servihidra", d: "06/12/2026", h: "8:30pm", f: "Por definir" },
+      // Semis — Por sorteo
+      { id: "F2-M-SF1", c: "Masculino", r: "SF", a: "Ganador QF (sorteo)", b: "Ganador QF (sorteo)", d: "Por definir", h: "", f: "" },
+      { id: "F2-M-SF2", c: "Masculino", r: "SF", a: "Ganador QF (sorteo)", b: "Ganador QF (sorteo)", d: "Por definir", h: "", f: "" },
+      // Final y 3er lugar
+      { id: "F2-M-FINAL", c: "Masculino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Por definir", h: "", f: "" },
+      { id: "F2-M-THIRD", c: "Masculino", r: "THIRD", a: "Perdedor SF1", b: "Perdedor SF2", d: "Por definir", h: "", f: "" }
+    ]
+  };
+
+  let R = {};
   let MVP_F2 = {};
+  let BRACKET = {};
   window.F = { mCat: 'Femenino', sCat: 'Femenino', bCat: 'Femenino', mWk: 'Todas' };
   const CLAVE_ADMIN = 'sibarita2026';
   let matchIdMVPActual = null;
@@ -394,7 +442,7 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
 
   window.setF = function(k, v) {
     F[k] = v;
-    const maps = { 
+    const maps = {
       mCat: { Femenino: 'btn-mFem', Masculino: 'btn-mMas' },
       sCat: { Femenino: 'btn-sFem', Masculino: 'btn-sMas' },
       bCat: { Femenino: 'btn-bFem', Masculino: 'btn-bMas' }
@@ -408,92 +456,91 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     if (k[0] === 'm') rM();
     if (k[0] === 's') rSt();
     if (k[0] === 'b') rBrackets();
+  };
+
+  // ============================================================
+  // PARTIDOS (fase regular)
+  // ============================================================
+  function rM() {
+    const weeksEl = g('m-weeks');
+    const cntEl = g('m-cnt');
+    const listEl = g('m-list');
+
+    const partidosCat = MATCHES_F2.filter(m => m.c === F.mCat);
+    const semanas = [...new Set(partidosCat.map(m => m.w))].sort();
+
+    let tabsHTML = `<button class="fb ${F.mWk==='Todas'?'on':''}" onclick="F.mWk='Todas';rM();">Todas</button>`;
+    semanas.forEach(w => {
+      tabsHTML += `<button class="fb ${F.mWk===w?'on':''}" onclick="F.mWk='${w}';rM();">Sem ${w.replace('F2-S','')}</button>`;
+    });
+    weeksEl.innerHTML = tabsHTML;
+
+    const list = F.mWk === 'Todas' ? partidosCat : partidosCat.filter(m => m.w === F.mWk);
+    cntEl.textContent = `${list.length} PARTIDOS — ${F.mCat}`;
+
+    if (!list.length) { listEl.innerHTML = '<div style="text-align:center;padding:20px;">Sin partidos</div>'; return; }
+
+    listEl.innerHTML = list.map(m => {
+      const r = R[m.id];
+      const done = r && r.status === 'done';
+      const wA = done && r.scoreA > r.scoreB;
+      const wB = done && r.scoreB > r.scoreA;
+      const mv = MVP_F2[m.id];
+
+      let inner = '';
+      if (done) {
+        inner = `<div style="display:flex;align-items:center;gap:5px;justify-content:center;">
+          <span class="ss ${wA?'':'l'}">${r.scoreA}</span><span class="sep">—</span><span class="ss ${wB?'':'l'}">${r.scoreB}</span>
+        </div>
+        <div style="text-align:center;margin-top:4px;">
+          <span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓ Final</span>
+          <button onclick="editarResultadoF2('${m.id}')" style="background:transparent;border:none;color:var(--primary);font-size:12px;cursor:pointer;margin-left:5px;" title="Editar resultado">✏️</button>
+          <button onclick="borrarResultadoF2('${m.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;margin-left:2px;">✕</button>
+        </div>`;
+
+        if (mv) {
+          inner += `<div style="background:var(--primary)22; border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-top:6px; display:flex; align-items:center; gap:8px; text-align:left;">
+            <span style="font-size:16px;">🏅</span>
+            <div>
+              <div style="font-size:8px; color:var(--primary); font-weight:bold; text-transform:uppercase;">MVP del Partido</div>
+              <div style="font-size:11px; color:var(--text); font-weight:bold;">${mv.name}</div>
+              <div style="font-size:9px; color:var(--text-muted);">${mv.team}</div>
+            </div>
+          </div>`;
+        } else {
+          inner += `<button onclick="abrirModalMVP('${m.id}')" style="width:100%; margin-top:6px; padding:6px; background:transparent; border:1px dashed var(--primary); border-radius:7px; color:var(--primary); font-weight:bold; font-size:11px; cursor:pointer; font-family:inherit;">⭐ Asignar MVP</button>`;
+        }
+      } else {
+        const prevA = m.prevA !== undefined ? m.prevA : '';
+        const prevB = m.prevB !== undefined ? m.prevB : '';
+        inner = `<div class="srow">
+            <input class="sinp" id="sA${m.id}" type="number" min="0" max="20" placeholder="0" value="${prevA}">
+            <span class="sep">—</span>
+            <input class="sinp" id="sB${m.id}" type="number" min="0" max="20" placeholder="0" value="${prevB}">
+          </div>
+          <button class="sbtn" onclick="guardar('${m.id}')">💾 Guardar</button>`;
+        delete m.prevA;
+        delete m.prevB;
+      }
+
+      return `<div class="mc">
+        <div class="mm"><span>📅 ${m.d} ${m.h} · ${m.f}</span>${done?'<span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓</span>':''}</div>
+        <div class="mteams">
+          <div class="tn" style="color:${wA?'var(--primary)':''}">${m.a}</div>
+          <div class="vb">${inner}</div>
+          <div class="tn" style="color:${wB?'var(--primary)':''}">${m.b}</div>
+        </div>
+      </div>`;
+    }).join('');
   }
 
-  // --- PARTIDOS ---
-  function rM() {
-  const weeksEl = g('m-weeks');
-  const cntEl = g('m-cnt');
-  const listEl = g('m-list');
-
-  const partidosCat = MATCHES_F2.filter(m => m.c === F.mCat);
-  const semanas = [...new Set(partidosCat.map(m => m.w))].sort();
-
-  let tabsHTML = `<button class="fb ${F.mWk==='Todas'?'on':''}" onclick="F.mWk='Todas';rM();">Todas</button>`;
-  semanas.forEach(w => {
-    tabsHTML += `<button class="fb ${F.mWk===w?'on':''}" onclick="F.mWk='${w}';rM();">Sem ${w.replace('F2-S','')}</button>`;
-  });
-  weeksEl.innerHTML = tabsHTML;
-
-  const list = F.mWk === 'Todas' ? partidosCat : partidosCat.filter(m => m.w === F.mWk);
-  cntEl.textContent = `${list.length} PARTIDOS — ${F.mCat}`;
-
-  if (!list.length) { listEl.innerHTML = '<div style="text-align:center;padding:20px;">Sin partidos</div>'; return; }
-
-  listEl.innerHTML = list.map(m => {
-    const r = R[m.id];
-    const done = r && r.status === 'done';
-    const wA = done && r.scoreA > r.scoreB;
-    const wB = done && r.scoreB > r.scoreA;
-    const mv = MVP_F2[m.id];
-    
-    let inner = '';
-    if (done) {
-      // 1. Agregamos los botones de Editar (✏️) y Borrar (✕) al lado del marcador
-      inner = `<div style="display:flex;align-items:center;gap:5px;justify-content:center;">
-        <span class="ss ${wA?'':'l'}">${r.scoreA}</span><span class="sep">—</span><span class="ss ${wB?'':'l'}">${r.scoreB}</span>
-      </div>
-      <div style="text-align:center;margin-top:4px;">
-        <span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓ Final</span>
-        <button onclick="editarResultadoF2('${m.id}')" style="background:transparent;border:none;color:var(--primary);font-size:12px;cursor:pointer;margin-left:5px;" title="Editar resultado">✏️</button>
-        <button onclick="borrarResultadoF2('${m.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;margin-left:2px;">✕</button>
-      </div>`;
-      
-      if (mv) {
-        inner += `<div style="background:var(--primary)22; border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-top:6px; display:flex; align-items:center; gap:8px; text-align:left;">
-          <span style="font-size:16px;">🏅</span>
-          <div>
-            <div style="font-size:8px; color:var(--primary); font-weight:bold; text-transform:uppercase;">MVP del Partido</div>
-            <div style="font-size:11px; color:var(--text); font-weight:bold;">${mv.name}</div>
-            <div style="font-size:9px; color:var(--text-muted);">${mv.team}</div>
-          </div>
-        </div>`;
-      } else {
-        inner += `<button onclick="abrirModalMVP('${m.id}')" style="width:100%; margin-top:6px; padding:6px; background:transparent; border:1px dashed var(--primary); border-radius:7px; color:var(--primary); font-weight:bold; font-size:11px; cursor:pointer; font-family:inherit;">⭐ Asignar MVP</button>`;
-      }
-    } else {
-      // 2. Si el partido estaba siendo editado, precargamos los valores anteriores
-      const prevA = m.prevA !== undefined ? m.prevA : '';
-      const prevB = m.prevB !== undefined ? m.prevB : '';
-      
-      inner = `<div class="srow">
-          <input class="sinp" id="sA${m.id}" type="number" min="0" max="20" placeholder="0" value="${prevA}">
-          <span class="sep">—</span>
-          <input class="sinp" id="sB${m.id}" type="number" min="0" max="20" placeholder="0" value="${prevB}">
-        </div>
-        <button class="sbtn" onclick="guardar('${m.id}')">💾 Guardar</button>`;
-        
-      // Limpiamos los valores temporales
-      delete m.prevA;
-      delete m.prevB;
-    }
-
-    return `<div class="mc">
-      <div class="mm"><span>📅 ${m.d} ${m.h} · ${m.f}</span>${done?'<span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓</span>':''}</div>
-      <div class="mteams">
-        <div class="tn" style="color:${wA?'var(--primary)':''}">${m.a}</div>
-        <div class="vb">${inner}</div>
-        <div class="tn" style="color:${wB?'var(--primary)':''}">${m.b}</div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-  // --- TABLA (CRUCES O TABLA) ---
+  // ============================================================
+  // CRUCES REALES (modal)
+  // ============================================================
   window.mostrarCruces = function() {
     const modal = document.createElement('div');
     modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:2000;display:flex;flex-direction:column;padding:20px;box-sizing:border-box;overflow-y:auto;';
-    
+
     const btnCerrar = document.createElement('button');
     btnCerrar.textContent = '✕ Cerrar';
     btnCerrar.style.cssText = 'align-self:flex-end;background:#c0392b;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:15px;';
@@ -510,13 +557,13 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     semanas.forEach(sem => {
       const partidosSem = partidosCat.filter(m => m.w === sem);
       html += `<div style="background: var(--primary-dark); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; margin: 15px 0 8px 0; display: inline-block;">Semana ${sem.replace('F2-S','')}</div>`;
-      
+
       partidosSem.forEach(m => {
         const r = R[m.id];
         const done = r && r.status === 'done';
         const wA = done && r.scoreA > r.scoreB;
         const wB = done && r.scoreB > r.scoreA;
-        
+
         let resultStr = 'VS';
         let colorA = 'var(--text)';
         let colorB = 'var(--text)';
@@ -544,56 +591,58 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     document.body.appendChild(modal);
   };
 
-  // --- TABLA PRINCIPAL (A Y B) ---
+  // ============================================================
+  // TABLA DE POSICIONES
+  // ============================================================
+  function calcTabla(categoria, equiposGrupo) {
+    const tb = {};
+    equiposGrupo.forEach(eq => tb[eq] = { n: eq, pj: 0, pg: 0, pp: 0, tf: 0, tc: 0, pts: 0 });
+
+    MATCHES_F2.filter(m => m.c === categoria).forEach(m => {
+      const r = R[m.id];
+      if (!r || r.status !== 'done') return;
+      if (tb[m.a]) {
+        tb[m.a].pj++; tb[m.a].tf += r.scoreA; tb[m.a].tc += r.scoreB;
+        if (r.scoreA > r.scoreB) { tb[m.a].pg++; tb[m.a].pts += 3; } else { tb[m.a].pp++; }
+      }
+      if (tb[m.b]) {
+        tb[m.b].pj++; tb[m.b].tf += r.scoreB; tb[m.b].tc += r.scoreA;
+        if (r.scoreB > r.scoreA) { tb[m.b].pg++; tb[m.b].pts += 3; } else { tb[m.b].pp++; }
+      }
+    });
+
+    return Object.values(tb).sort((a, b) => {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      const rendA = a.pj ? a.pg / a.pj : 0;
+      const rendB = b.pj ? b.pg / b.pj : 0;
+      if (rendB !== rendA) return rendB - rendA;
+      const avgA = a.pj ? (a.tf - a.tc) / a.pj : 0;
+      const avgB = b.pj ? (b.tf - b.tc) / b.pj : 0;
+      return avgB - avgA;
+    });
+  }
+
   function rSt() {
     const grupos = CLASIFICADOS[F.sCat];
-    
-    function calcTabla(equiposGrupo) {
-      const tb = {};
-      equiposGrupo.forEach(eq => tb[eq] = { n: eq, pj: 0, pg: 0, pp: 0, tf: 0, tc: 0, pts: 0 });
-      
-      MATCHES_F2.filter(m => m.c === F.sCat).forEach(m => {
-        const r = R[m.id];
-        if (!r || r.status !== 'done') return;
-        if (tb[m.a]) {
-          tb[m.a].pj++; tb[m.a].tf += r.scoreA; tb[m.a].tc += r.scoreB;
-          if (r.scoreA > r.scoreB) { tb[m.a].pg++; tb[m.a].pts += 3; } else { tb[m.a].pp++; }
-        }
-        if (tb[m.b]) {
-          tb[m.b].pj++; tb[m.b].tf += r.scoreB; tb[m.b].tc += r.scoreA;
-          if (r.scoreB > r.scoreA) { tb[m.b].pg++; tb[m.b].pts += 3; } else { tb[m.b].pp++; }
-        }
-      });
-      
-      return Object.values(tb).sort((a, b) => {
-        if (b.pts !== a.pts) return b.pts - a.pts;
-        const rendA = a.pj ? a.pg / a.pj : 0;
-        const rendB = b.pj ? b.pg / b.pj : 0;
-        if (rendB !== rendA) return rendB - rendA;
-        const avgA = a.pj ? (a.tf - a.tc) / a.pj : 0;
-        const avgB = b.pj ? (b.tf - b.tc) / b.pj : 0;
-        return avgB - avgA;
-      });
-    }
 
     const renderTablaHTML = (tabla, nombreGrupo) => {
       let html = `<div class="card" style="padding: 12px; border: 1px solid var(--border);">`;
       html += `<div style="text-align: center; font-weight: bold; color: var(--primary); font-size: 13px; margin-bottom: 10px; text-transform: uppercase;">🏆 ${nombreGrupo}</div>`;
-      
+
       html += `<div style="display:flex; gap:5px; padding: 4px 6px; font-size: 9px; color: var(--text-muted); border-bottom: 1px solid var(--border); margin-bottom: 6px;">
         <div style="width: 22px; text-align:center;">#</div>
         <div style="flex: 1;">EQUIPO</div>
         <div class="scols">${['PJ','PG','PP','TF','TC','DIF','PTS'].map(h=>`<div class="sc">${h}</div>`).join('')}</div>
       </div>`;
-      
+
       html += tabla.map((t, i) => {
-        const maxPts = 21; 
+        const maxPts = 21;
         const barWidth = Math.min((t.pts / maxPts) * 100, 100);
-        
+        const clasif = i < 4 ? ' clasif' : '';
         return `<div class="sr">
           <div class="sr-bg" style="width: ${barWidth}%;"></div>
           <div class="sr-content">
-            <div class="rb">${i + 1}</div>
+            <div class="rb${clasif}">${i + 1}</div>
             <div style="flex: 1; font-size: 11px; font-weight: 600; color: var(--text); text-align: left; margin-left:4px;">${t.n}</div>
             <div class="scols">
               ${[t.pj, t.pg, t.pp, t.tf, t.tc, (t.tf - t.tc), t.pts].map(v => `<div class="sc"><div class="sv" style="font-size:10px;">${v}</div></div>`).join('')}
@@ -601,128 +650,296 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
           </div>
         </div>`;
       }).join('');
-      
+
       html += `</div>`;
       return html;
     };
 
-    const htmlA = renderTablaHTML(calcTabla(grupos.G1), "Grupo A");
-    const htmlB = renderTablaHTML(calcTabla(grupos.G2), "Grupo B");
+    const htmlA = renderTablaHTML(calcTabla(F.sCat, grupos.G1), "Grupo A");
+    const htmlB = renderTablaHTML(calcTabla(F.sCat, grupos.G2), "Grupo B");
 
     g('st-list').innerHTML = `<div style="display: flex; flex-direction: column; gap: 15px;">${htmlA}${htmlB}</div>`;
   }
 
-  // --- BRACKET ELIMINATORIAS ---
+  // ============================================================
+  // BRACKET DINÁMICO
+  // ============================================================
+
+  // Devuelve los equipos reales de un partido de bracket
+  function getBracketTeams(match, cat) {
+    const br = BRACKET[match.id];
+    if (br && br.teamA && br.teamB) return { a: br.teamA, b: br.teamB };
+
+    // Cuartos: equipos fijos del array
+    if (match.r === 'QF') {
+      return { a: match.a, b: match.b };
+    }
+
+    // Semis: ganadores de cuartos (por sorteo, aún no emparejados)
+    if (match.r === 'SF') {
+      const qfIds = ['F2-' + cat[0] + '-QF1', 'F2-' + cat[0] + '-QF2', 'F2-' + cat[0] + '-QF3', 'F2-' + cat[0] + '-QF4'];
+      const ganadores = qfIds
+        .map(id => {
+          const q = BRACKET[id];
+          if (!q || q.status !== 'done') return null;
+          return q.scoreA > q.scoreB ? q.teamA : q.teamB;
+        })
+        .filter(Boolean);
+
+      if (ganadores.length < 4) {
+        return { a: 'Ganador QF (sorteo)', b: 'Ganador QF (sorteo)' };
+      }
+      return { a: 'Ganador QF (sorteo)', b: 'Ganador QF (sorteo)' };
+    }
+
+    // Final y 3er lugar: ganadores/perdedores de semis
+    if (match.r === 'FINAL' || match.r === 'THIRD') {
+      const sf1 = BRACKET['F2-' + cat[0] + '-SF1'];
+      const sf2 = BRACKET['F2-' + cat[0] + '-SF2'];
+      const wSF = (s) => s && s.status === 'done' ? (s.scoreA > s.scoreB ? s.teamA : s.teamB) : null;
+      const lSF = (s) => s && s.status === 'done' ? (s.scoreA > s.scoreB ? s.teamB : s.teamA) : null;
+      if (match.r === 'FINAL') return { a: wSF(sf1) || 'Ganador SF1', b: wSF(sf2) || 'Ganador SF2' };
+      if (match.r === 'THIRD') return { a: lSF(sf1) || 'Perdedor SF1', b: lSF(sf2) || 'Perdedor SF2' };
+    }
+
+    return { a: match.a, b: match.b };
+  }
+
+  function buildBracketKeys(cat) {
+    return MATCHES_BRACKET[cat].map(m => ({ ...m }));
+  }
+
+  function renderBracketMatch(match, cat) {
+    const teams = getBracketTeams(match, cat);
+    const br = BRACKET[match.id];
+    const done = br && br.status === 'done';
+    const wA = done && br.scoreA > br.scoreB;
+    const wB = done && br.scoreB > br.scoreA;
+
+    const esPlaceholder = (t) => !t || t.includes('Ganador') || t.includes('Perdedor') || t.includes('Por definir') || t === '?';
+    const canPlay = !esPlaceholder(teams.a) && !esPlaceholder(teams.b);
+
+    let html = `<div class="bracket-match ${match.r === 'FINAL' ? 'final' : match.r === 'THIRD' ? 'third' : ''}">`;
+    html += `<div class="bracket-team ${wA ? 'winner' : done ? 'loser' : ''}">
+      <span class="name">${teams.a}</span>
+      ${done ? `<span class="score">${br.scoreA}</span>` : ''}
+    </div>`;
+    html += `<div class="bracket-vs">VS</div>`;
+    html += `<div class="bracket-team ${wB ? 'winner' : done ? 'loser' : ''}">
+      <span class="name">${teams.b}</span>
+      ${done ? `<span class="score">${br.scoreB}</span>` : ''}
+    </div>`;
+
+    if (match.d && match.d !== 'Por definir') {
+      html += `<div class="bracket-meta">📅 ${match.d} ${match.h || ''} ${match.f && match.f !== 'Por definir' ? '· ' + match.f : ''}</div>`;
+    }
+
+    if (done) {
+      html += `<div class="bracket-meta">✅ Finalizado</div>`;
+      const mv = MVP_F2[match.id];
+      if (mv) {
+        html += `<div style="background:var(--primary)22; border:1px solid var(--border); border-radius:6px; padding:4px 8px; margin-top:4px; display:flex; align-items:center; gap:6px; font-size:10px;">
+          <span>🏅</span><span style="color:var(--primary);font-weight:bold;">${mv.name}</span><span style="color:var(--text-muted);">(${mv.team})</span>
+        </div>`;
+      } else {
+        html += `<button onclick="abrirModalMVP('${match.id}')" style="width:100%; margin-top:4px; padding:4px; background:transparent; border:1px dashed var(--primary); border-radius:6px; color:var(--primary); font-weight:bold; font-size:10px; cursor:pointer; font-family:inherit;">⭐ Asignar MVP</button>`;
+      }
+      html += `<div style="text-align:center;margin-top:4px;">
+        <button onclick="editarBracket('${match.id}')" style="background:transparent;border:none;color:var(--primary);font-size:11px;cursor:pointer;" title="Editar">✏️</button>
+        <button onclick="borrarBracket('${match.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;">✕</button>
+      </div>`;
+    } else if (canPlay) {
+      html += `<div class="bracket-inputs">
+        <input class="sinp" id="bA${match.id}" type="number" min="0" max="20" placeholder="0">
+        <span class="sep">—</span>
+        <input class="sinp" id="bB${match.id}" type="number" min="0" max="20" placeholder="0">
+      </div>
+      <button class="bracket-save-btn" onclick="guardarBracket('${match.id}')">💾 Guardar</button>`;
+    } else {
+      html += `<div class="bracket-meta">⏳ Pendiente de sorteo / clasificados</div>`;
+    }
+
+    html += `</div>`;
+    return html;
+  }
+
   function rBrackets() {
-    let html = `
-      <div class="bracket-round">
-        <h3>Cuartos de Final (Muerte Súbita)</h3>
-        <div class="bracket-match"><div class="bracket-team bracket-placeholder">1er Lugar Grupo A</div><div class="bracket-vs">VS</div><div class="bracket-team bracket-placeholder">4to Lugar Grupo B</div></div>
-        <div class="bracket-match"><div class="bracket-team bracket-placeholder">2do Lugar Grupo A</div><div class="bracket-vs">VS</div><div class="bracket-team bracket-placeholder">3er Lugar Grupo B</div></div>
-        <div class="bracket-match"><div class="bracket-team bracket-placeholder">3er Lugar Grupo A</div><div class="bracket-vs">VS</div><div class="bracket-team bracket-placeholder">2do Lugar Grupo B</div></div>
-        <div class="bracket-match"><div class="bracket-team bracket-placeholder">4to Lugar Grupo A</div><div class="bracket-vs">VS</div><div class="bracket-team bracket-placeholder">1er Lugar Grupo B</div></div>
-      </div>
-      <div class="bracket-round" style="background: rgba(46, 204, 113, 0.05);">
-        <h3>Semifinales (Sorteo)</h3>
-        <div class="bracket-match"><div class="bracket-team bracket-placeholder">Ganador 1</div><div class="bracket-vs">VS</div><div class="bracket-team bracket-placeholder">Ganador 4</div></div>
-        <div class="bracket-match"><div class="bracket-team bracket-placeholder">Ganador 2</div><div class="bracket-vs">VS</div><div class="bracket-team bracket-placeholder">Ganador 3</div></div>
-      </div>
-      <div class="bracket-round" style="border-color: #ffd700;">
-        <h3 style="color: #ffd700;">🥇 Gran Final</h3>
-        <div class="bracket-match" style="border-color: #ffd700; background: rgba(255, 215, 0, 0.1);">
-          <div class="bracket-team bracket-placeholder">Ganador Semi 1</div><div class="bracket-vs" style="color: #ffd700;">VS</div><div class="bracket-team bracket-placeholder">Ganador Semi 2</div>
-        </div>
-      </div>
-      <div class="bracket-round" style="border-color: #cd7f32; margin-top: 10px;">
-        <h3 style="color: #cd7f32;">🥉 Tercer y Cuarto Lugar</h3>
-        <div class="bracket-match" style="border-color: #cd7f32; background: rgba(205, 127, 50, 0.1);">
-          <div class="bracket-team bracket-placeholder">Perdedor Semi 1</div><div class="bracket-vs" style="color: #cd7f32;">VS</div><div class="bracket-team bracket-placeholder">Perdedor Semi 2</div>
-        </div>
-      </div>
-    `;
+    const cat = F.bCat;
+    const matches = buildBracketKeys(cat);
+    const byRound = { QF: [], SF: [], FINAL: [], THIRD: [] };
+    matches.forEach(m => byRound[m.r].push(m));
+
+    const roundTitles = {
+      QF: '🔵 Cuartos de Final',
+      SF: '🟢 Semifinales (Por Sorteo)',
+      FINAL: '🥇 Gran Final',
+      THIRD: '🥉 Tercer y Cuarto Lugar'
+    };
+
+    let html = '';
+    ['QF', 'SF', 'FINAL', 'THIRD'].forEach(r => {
+      html += `<div class="bracket-round">
+        <h3>${roundTitles[r]}</h3>
+        ${byRound[r].map(m => renderBracketMatch(m, cat)).join('')}
+      </div>`;
+    });
+
+    // Campeón destacado
+    const finalMatch = BRACKET['F2-' + cat[0] + '-FINAL'];
+    if (finalMatch && finalMatch.status === 'done') {
+      const champion = finalMatch.scoreA > finalMatch.scoreB ? finalMatch.teamA : finalMatch.teamB;
+      html = `<div style="background:linear-gradient(135deg,#ffd700,#f39c12); color:#000; padding:16px; border-radius:12px; text-align:center; margin-bottom:15px; box-shadow:0 6px 20px rgba(255,215,0,0.4);">
+        <div style="font-size:28px;">🏆</div>
+        <div style="font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:1px;">Campeón ${cat}</div>
+        <div style="font-size:18px; font-weight:900; margin-top:4px;">${champion}</div>
+      </div>` + html;
+    }
+
     g('bracket-container').innerHTML = html;
   }
 
-  // --- GUARDAR RESULTADO Y MVP ---
+  // ============================================================
+  // GUARDAR / EDITAR / BORRAR — FASE REGULAR
+  // ============================================================
   window.guardar = async function(id) {
     const pass = prompt('🔐 Contraseña de organizador:');
     if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
     const a = parseInt(g('sA' + id)?.value);
     const b = parseInt(g('sB' + id)?.value);
     if (isNaN(a) || isNaN(b) || a < 0 || a > 20 || b < 0 || b > 20) { alert('Marcador inválido (0-20)'); return; }
-    
+
     R[id] = { scoreA: a, scoreB: b, status: 'done' };
     try {
-      await setDoc(doc(db, "resultados", String(id)), { ...R[id], torneo: "navidad", categoria: "B" });
+      await setDoc(doc(db, "resultados", String(id)), { ...R[id], torneo: "navidad", categoria: "F2" });
       alert('✅ Guardado');
     } catch (e) { console.error(e); alert('⚠️ Guardado local'); }
     rM(); rSt();
   };
 
-  // Función para editar un resultado ya guardado
-window.editarResultadoF2 = function(id) {
-  const pass = prompt('🔐 Contraseña de organizador:');
-  if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
-  
-  const match = MATCHES_F2.find(m => m.id === id);
-  const r = R[id];
-  
-  if (match && r) {
-    // Guardamos los goles actuales para que se muestren en los inputs
-    match.prevA = r.scoreA;
-    match.prevB = r.scoreB;
-    
-    // Borramos el resultado de la memoria local (NO de Firebase aún)
+  window.editarResultadoF2 = function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    const match = MATCHES_F2.find(m => m.id === id);
+    const r = R[id];
+    if (match && r) {
+      match.prevA = r.scoreA;
+      match.prevB = r.scoreB;
+      delete R[id];
+      rM();
+    }
+  };
+
+  window.borrarResultadoF2 = async function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    if (!confirm('¿Borrar este resultado? Esta acción no se puede deshacer.')) return;
     delete R[id];
-    
-    // Refrescamos la lista. Como R[id] ya no existe, el partido se mostrará como "pendiente"
+    try {
+      await deleteDoc(doc(db, "resultados", String(id)));
+      alert('✅ Resultado borrado');
+    } catch (e) {
+      console.error("Error al borrar en Firebase:", e);
+      alert('⚠️ Borrado local (Error en Firebase)');
+    }
     rM();
-  }
-};
+  };
 
-// Función para borrar un resultado definitivamente
-window.borrarResultadoF2 = async function(id) {
-  const pass = prompt('🔐 Contraseña de organizador:');
-  if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
-  
-  if (!confirm('¿Borrar este resultado? Esta acción no se puede deshacer.')) return;
-  
-  // Borrar de la memoria local
-  delete R[id];
-  
-  // Borrar de Firebase
-  try {
-    await deleteDoc(doc(db, "resultados", String(id)));
-    console.log(`✅ Resultado ${id} borrado de Firebase`);
-    alert('✅ Resultado borrado');
-  } catch (e) {
-    console.error("Error al borrar en Firebase:", e);
-    alert('⚠️ Borrado local (Error en Firebase)');
-  }
-  
-  rM(); // Refrescar la lista
-};
+  // ============================================================
+  // GUARDAR / EDITAR / BORRAR — BRACKET (ELIMINATORIAS)
+  // ============================================================
+  window.guardarBracket = async function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    const a = parseInt(g('bA' + id)?.value);
+    const b = parseInt(g('bB' + id)?.value);
+    if (isNaN(a) || isNaN(b) || a < 0 || a > 20 || b < 0 || b > 20) { alert('Marcador inválido (0-20)'); return; }
 
+    const cat = F.bCat;
+    const matches = buildBracketKeys(cat);
+    const match = matches.find(m => m.id === id);
+    if (!match) return;
+    const teams = getBracketTeams(match, cat);
+
+    BRACKET[id] = {
+      scoreA: a, scoreB: b, status: 'done',
+      teamA: teams.a, teamB: teams.b
+    };
+
+    try {
+      await setDoc(doc(db, "resultados", String(id)), {
+        ...BRACKET[id], torneo: "navidad", categoria: "F2", ronda: match.r
+      });
+      alert('✅ Resultado de eliminatoria guardado');
+    } catch (e) { console.error(e); alert('⚠️ Guardado local'); }
+    rBrackets();
+  };
+
+  window.editarBracket = function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    const br = BRACKET[id];
+    if (br) {
+      window._bracketPrev = window._bracketPrev || {};
+      window._bracketPrev[id] = { scoreA: br.scoreA, scoreB: br.scoreB };
+      delete BRACKET[id];
+      rBrackets();
+    }
+  };
+
+  window.borrarBracket = async function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    if (!confirm('¿Borrar este resultado de eliminatoria? Esta acción no se puede deshacer.')) return;
+    delete BRACKET[id];
+    try {
+      await deleteDoc(doc(db, "resultados", String(id)));
+      alert('✅ Resultado borrado');
+    } catch (e) {
+      console.error("Error al borrar en Firebase:", e);
+      alert('⚠️ Borrado local (Error en Firebase)');
+    }
+    rBrackets();
+  };
+
+  // ============================================================
+  // MVP (fase regular + eliminatorias)
+  // ============================================================
   window.abrirModalMVP = function(id) {
     const pass = prompt('🔐 Contraseña de organizador:');
     if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
-    
-    matchIdMVPActual = id;
-    const match = MATCHES_F2.find(m => m.id === id);
-    if (!match) return;
 
-    g('mvp-match-title').textContent = `MVP: ${match.a} vs ${match.b}`;
-    
-    const listA = ROSTERS[match.a] || [];
-    const listB = ROSTERS[match.b] || [];
-    
+    matchIdMVPActual = id;
+    let teamA, teamB;
+
+    // ¿Es partido de bracket?
+    const esBracket = /F2-[FM]-(QF|SF|FINAL|THIRD)/.test(id);
+    if (esBracket) {
+      const cat = F.bCat;
+      const matches = buildBracketKeys(cat);
+      const match = matches.find(m => m.id === id);
+      if (!match) return;
+      const teams = getBracketTeams(match, cat);
+      teamA = teams.a; teamB = teams.b;
+      g('mvp-match-title').textContent = `MVP: ${teamA} vs ${teamB}`;
+    } else {
+      const match = MATCHES_F2.find(m => m.id === id);
+      if (!match) return;
+      teamA = match.a; teamB = match.b;
+      g('mvp-match-title').textContent = `MVP: ${teamA} vs ${teamB}`;
+    }
+
+    const listA = ROSTERS[teamA] || [];
+    const listB = ROSTERS[teamB] || [];
+
     let html = '';
     listA.forEach(j => {
-      html += `<label class="mvp-item"><input type="radio" name="mvp-radio" value="${match.a}|${j}"> <span>${j} <span style="font-size:9px;color:var(--text-muted);">(${match.a})</span></span></label>`;
+      html += `<label class="mvp-item"><input type="radio" name="mvp-radio" value="${teamA}|${j}"> <span>${j} <span style="font-size:9px;color:var(--text-muted);">(${teamA})</span></span></label>`;
     });
     listB.forEach(j => {
-      html += `<label class="mvp-item"><input type="radio" name="mvp-radio" value="${match.b}|${j}"> <span>${j} <span style="font-size:9px;color:var(--text-muted);">(${match.b})</span></span></label>`;
+      html += `<label class="mvp-item"><input type="radio" name="mvp-radio" value="${teamB}|${j}"> <span>${j} <span style="font-size:9px;color:var(--text-muted);">(${teamB})</span></span></label>`;
     });
+
+    if (!html) html = '<div style="text-align:center;padding:20px;color:var(--text-muted);">Sin plantillas disponibles para estos equipos</div>';
 
     g('mvp-list-container').innerHTML = html;
     g('mvp-modal').classList.add('on');
@@ -746,52 +963,58 @@ window.borrarResultadoF2 = async function(id) {
         name: name,
         team: team,
         torneo: "navidad",
-        categoria: "B"
+        categoria: "F2"
       });
-      
+
       MVP_F2[matchIdMVPActual] = { name, team };
       alert(`✅ MVP guardado: ${name}`);
       cerrarModalMVP();
       rM();
+      rBrackets();
     } catch (e) {
       console.error(e);
       alert('⚠️ Error al guardar MVP');
     }
   };
 
-  // --- INICIALIZACIÓN ---
-    async function init() {
+  // ============================================================
+  // INICIALIZACIÓN
+  // ============================================================
+  async function init() {
     console.log("🔄 Iniciando Fase 2...");
     try {
-      console.log("📥 Conectando a Firebase...");
       const snap = await getDocs(collection(db, "resultados"));
-      let contadorResultados = 0;
+      let cR = 0;
       snap.forEach(d => {
         const data = d.data();
-        if (data.torneo === "navidad" && data.categoria === "B") {
-          R[d.id] = data;
-          contadorResultados++;
+        if (data.torneo === "navidad" && (data.categoria === "F2" || data.categoria === "B")) {
+          const esBracket = /F2-[FM]-(QF|SF|FINAL|THIRD)/.test(d.id);
+          if (esBracket) {
+            BRACKET[d.id] = data;
+          } else {
+            R[d.id] = data;
+          }
+          cR++;
         }
       });
-      console.log(`✅ Resultados cargados: ${contadorResultados}`);
+      console.log(`✅ Resultados cargados: ${cR}`);
 
       const snapMVP = await getDocs(collection(db, "mvp"));
-      let contadorMVP = 0;
+      let cM = 0;
       snapMVP.forEach(d => {
         const data = d.data();
-        if (data.torneo === "navidad" && data.categoria === "B") {
+        if (data.torneo === "navidad" && (data.categoria === "F2" || data.categoria === "B")) {
           MVP_F2[d.id] = { name: data.name, team: data.team };
-          contadorMVP++;
+          cM++;
         }
       });
-      console.log(`✅ MVPs cargados: ${contadorMVP}`);
+      console.log(`✅ MVPs cargados: ${cM}`);
 
     } catch (e) {
       console.error("❌ Error cargando Firebase:", e);
     }
-    
+
     window.rM = rM;
-    console.log("🎨 Renderizando interfaz...");
     rM();
     console.log("✅ Página Fase 2 lista y funcionando");
   }
