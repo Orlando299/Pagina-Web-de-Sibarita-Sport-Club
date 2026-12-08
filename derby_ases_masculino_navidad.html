@@ -101,7 +101,51 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 .footer-nota { margin-top:18px; font-size:12px; color:#94a3b8; text-align:center; border-top:1px solid #e2e8f0; padding-top:15px; line-height:1.7; }
 
 @media (max-width:700px) { .container { padding:12px; } td, th { padding:6px 4px; font-size:9px; } .header h1 { font-size:18px; } .derby-intro { font-size:12px; } }
-</style>
+
+/* ===== FECHA RESALTANTE ===== */
+.fecha-inicio {
+  display: inline-block;
+  margin: 0 auto 25px auto;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #0f172a;
+  font-size: 1.15rem;
+  font-weight: 900;
+  border-radius: 60px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: 0 6px 25px rgba(250, 204, 21, 0.5), 0 0 40px rgba(250, 204, 21, 0.25);
+  animation: pulsoFecha 2s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #d97706;
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+}
+.fecha-inicio::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+  animation: destello 3s ease-in-out infinite;
+}
+@keyframes pulsoFecha {
+  0%, 100% { transform: scale(1); box-shadow: 0 6px 25px rgba(250, 204, 21, 0.5), 0 0 40px rgba(250, 204, 21, 0.25); }
+  50%      { transform: scale(1.04); box-shadow: 0 8px 35px rgba(250, 204, 21, 0.8), 0 0 60px rgba(250, 204, 21, 0.4); }
+}
+@keyframes destello {
+  0%   { left: -100%; }
+  50%  { left: 100%; }
+  100% { left: 100%; }
+}
+.contenedor-fecha {
+  text-align: center;
+  width: 100%;
+}
+
+  </style>
 </head>
 <body>
 <div class="container" id="contenido-web">
@@ -117,6 +161,13 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
     <strong>🎯 ¿Cómo funciona?</strong> Antes de la gran final, <strong>Sibarita Sport Club</strong> presenta el <strong>Derby de los Ases Masculino</strong>, una competencia de pruebas extremas de arrime y boche.
     De cada equipo, se publican los <strong>3 mejores</strong> según estadísticas. Para garantizar la justicia, <strong>todas deben tener al menos 30 intentos</strong> (el 1er lugar requiere 50).
     <strong>Solo los 2 primeros</strong> (<span class="badge-derby">🏅 Convocados</span>) participan en el Derby. El tercero (<span class="badge-reserva">📋 Reserva</span>) se incluye como reconocimiento y suplente.
+  </div>
+
+    <!-- ===== FECHA RESALTANTE ===== -->
+  <div class="contenedor-fecha">
+    <div class="fecha-inicio">
+      <span class="emoji">🏆</span> Derby Masculino · Sábado 12 de Diciembre
+    </div>
   </div>
 
   <div id="derby-loading" class="loading-box">
