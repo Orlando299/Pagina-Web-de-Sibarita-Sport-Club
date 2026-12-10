@@ -60,10 +60,97 @@ body { background:#f4f6f9; padding:20px; display:flex; flex-direction:column; al
 .badge-derby { display:inline-block; background:#dcfce7; color:#166534; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
 .badge-reserva { display:inline-block; background:#fef9c3; color:#854d0e; font-weight:600; padding:0 12px; border-radius:30px; font-size:12px; }
 
+/* ===== BANNER GANADORES ===== */
+.banner-ganadores {
+  background: linear-gradient(135deg, #facc15 0%, #f59e0b 50%, #d97706 100%);
+  border-radius:16px;
+  padding:22px 20px;
+  margin-bottom:25px;
+  cursor:pointer;
+  transition:all 0.3s;
+  box-shadow:0 8px 25px rgba(217,119,6,0.35);
+  position:relative;
+  overflow:hidden;
+  border:2px solid #fbbf24;
+}
+.banner-ganadores:hover {
+  transform:translateY(-3px);
+  box-shadow:0 12px 35px rgba(217,119,6,0.5);
+}
+.banner-ganadores::before {
+  content:'';
+  position:absolute;
+  top:-50%; left:-50%;
+  width:200%; height:200%;
+  background:linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+  transform:translateX(-100%);
+  transition:transform 0.8s;
+  pointer-events:none;
+}
+.banner-ganadores:hover::before { transform:translateX(100%); }
+.banner-ganadores h2 {
+  text-align:center;
+  font-size:20px;
+  color:#0f172a;
+  margin-bottom:16px;
+  font-weight:900;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  text-shadow:0 1px 2px rgba(255,255,255,0.5);
+}
+.banner-ganadores .ganadores-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.ganador-card {
+  background:rgba(255,255,255,0.9);
+  border-radius:12px;
+  padding:14px 12px;
+  text-align:center;
+  border:2px solid #0f172a;
+  transition:all 0.2s;
+}
+.ganador-card:hover { transform:scale(1.03); }
+.ganador-card .icono { font-size:28px; margin-bottom:6px; }
+.ganador-card .disciplina {
+  font-size:10px;
+  font-weight:800;
+  color:#92400e;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:4px;
+}
+.ganador-card .nombre {
+  font-size:15px;
+  font-weight:900;
+  color:#0f172a;
+  margin-bottom:2px;
+}
+.ganador-card .equipo {
+  font-size:11px;
+  color:#64748b;
+  font-weight:600;
+}
+.ganador-card .cta {
+  font-size:9px;
+  color:#d97706;
+  font-weight:700;
+  margin-top:6px;
+  text-transform:uppercase;
+}
+
 .bloque-seccion { margin-bottom:25px; }
 .section-title { font-size:20px; font-weight:600; padding:8px 16px; border-radius:10px; display:inline-block; margin-bottom:12px; }
 .section-title.arrime { background:#dbeafe; color:#1e4a7a; }
 .section-title.boche { background:#fef3c7; color:#92400e; }
+.section-title.fama {
+  background:linear-gradient(135deg, #facc15, #f59e0b);
+  color:#0f172a;
+  font-weight:800;
+  font-size:18px;
+  letter-spacing:1px;
+}
 
 .table-wrapper { overflow-x:auto; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
 table { width:100%; border-collapse:collapse; font-size:10.5px; min-width:700px; }
@@ -80,8 +167,6 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 .convocado .jugador { font-weight:600; color:#14532d; }
 .reserva { background-color:#fefce8 !important; border-left:3px solid #eab308; }
 .reserva .jugador { font-weight:500; color:#713f12; }
-
-/* YA NO USAMOS ÁMBAR CURSIVA PORQUE TODOS CUMPLEN EL MÍNIMO */
 .jugador { font-weight:400; color:#1e293b; white-space:nowrap; }
 .porcentaje { font-weight:600; }
 .table-arrime .porcentaje { color:#1e4a7a; }
@@ -90,6 +175,189 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 .tag { font-size:9px; font-weight:700; padding:1px 8px; border-radius:30px; margin-left:4px; display:inline-block; }
 .tag-derby { background:#22c55e; color:#fff; }
 .tag-reserva { background:#eab308; color:#fff; }
+.tag-ganador {
+  background:linear-gradient(135deg, #facc15, #d97706);
+  color:#0f172a;
+  font-weight:900;
+  box-shadow:0 0 8px rgba(217,119,6,0.5);
+  animation:pulsoGanador 2s infinite;
+}
+@keyframes pulsoGanador {
+  0%, 100% { box-shadow:0 0 8px rgba(217,119,6,0.5); }
+  50% { box-shadow:0 0 16px rgba(217,119,6,0.9); }
+}
+
+/* ===== MODAL GANADOR ===== */
+.modal-ganador {
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:rgba(0,0,0,0.85);
+  z-index:2000;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  box-sizing:border-box;
+}
+.modal-ganador.on { display:flex; }
+.modal-ganador-content {
+  background:#fff;
+  max-width:380px;
+  width:100%;
+  border-radius:20px;
+  padding:25px 20px;
+  text-align:center;
+  position:relative;
+  border:4px solid #facc15;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  animation:entradaModal 0.4s ease;
+}
+@keyframes entradaModal {
+  from { opacity:0; transform:scale(0.8) translateY(20px); }
+  to { opacity:1; transform:scale(1) translateY(0); }
+}
+.modal-ganador-close {
+  position:absolute;
+  top:-12px; right:-12px;
+  background:#dc2626;
+  color:#fff;
+  border:none;
+  width:36px; height:36px;
+  border-radius:50%;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(220,38,38,0.5);
+}
+.modal-ganador-trofeo { font-size:48px; margin-bottom:8px; }
+.modal-ganador-titulo {
+  font-size:11px;
+  color:#d97706;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-bottom:4px;
+}
+.modal-ganador-disciplina {
+  font-size:14px;
+  color:#0f172a;
+  font-weight:800;
+  margin-bottom:16px;
+  padding:4px 14px;
+  background:#fef3c7;
+  border-radius:20px;
+  display:inline-block;
+}
+.modal-ganador-foto {
+  width:110px; height:110px;
+  border-radius:50%;
+  margin:0 auto 14px;
+  background:linear-gradient(135deg, #facc15, #f59e0b);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  color:#fff;
+  font-weight:900;
+  border:4px solid #0f172a;
+  box-shadow:0 6px 20px rgba(217,119,6,0.4);
+  object-fit:cover;
+}
+.modal-ganador-nombre {
+  font-size:22px;
+  font-weight:900;
+  color:#0f172a;
+  margin-bottom:4px;
+}
+.modal-ganador-equipo {
+  font-size:13px;
+  color:#64748b;
+  font-weight:600;
+  margin-bottom:16px;
+}
+.modal-ganador-mensaje {
+  font-size:12px;
+  color:#475569;
+  font-style:italic;
+  background:#f8fafc;
+  padding:12px 14px;
+  border-radius:10px;
+  border-left:4px solid #facc15;
+  line-height:1.5;
+}
+
+/* ===== SALÓN DE LA FAMA ===== */
+.salon-fama-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin-top:15px;
+}
+.salon-card {
+  background:linear-gradient(135deg, #fffbeb, #fef3c7);
+  border-radius:16px;
+  padding:20px 16px;
+  text-align:center;
+  border:3px solid #facc15;
+  cursor:pointer;
+  transition:all 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+.salon-card:hover {
+  transform:translateY(-5px) scale(1.02);
+  box-shadow:0 15px 40px rgba(217,119,6,0.4);
+  border-color:#d97706;
+}
+.salon-card::after {
+  content:'🏆';
+  position:absolute;
+  top:8px; right:10px;
+  font-size:20px;
+  opacity:0.6;
+}
+.salon-card .salon-icono { font-size:42px; margin-bottom:8px; }
+.salon-card .salon-disciplina {
+  font-size:10px;
+  color:#d97706;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  margin-bottom:6px;
+}
+.salon-card .salon-foto {
+  width:80px; height:80px;
+  border-radius:50%;
+  margin:0 auto 10px;
+  background:linear-gradient(135deg, #facc15, #f59e0b);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:36px;
+  color:#fff;
+  font-weight:900;
+  border:3px solid #0f172a;
+  object-fit:cover;
+}
+.salon-card .salon-nombre {
+  font-size:16px;
+  font-weight:900;
+  color:#0f172a;
+  margin-bottom:4px;
+}
+.salon-card .salon-equipo {
+  font-size:12px;
+  color:#64748b;
+  font-weight:600;
+}
+.salon-card .salon-anio {
+  font-size:10px;
+  color:#d97706;
+  font-weight:700;
+  margin-top:6px;
+  text-transform:uppercase;
+}
 
 .btn-pdf { display:inline-flex; align-items:center; gap:10px; background:#0f172a; color:#fff; border:none; padding:12px 30px; border-radius:60px; font-size:15px; font-weight:600; cursor:pointer; margin-top:20px; transition:0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
 .btn-pdf:hover { background:#1e293b; transform:scale(1.02); }
@@ -101,7 +369,15 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
 
 .footer-nota { margin-top:18px; font-size:12px; color:#94a3b8; text-align:center; border-top:1px solid #e2e8f0; padding-top:15px; line-height:1.7; }
 
-@media (max-width:700px) { .container { padding:12px; } td, th { padding:6px 4px; font-size:9px; } .header h1 { font-size:18px; } .derby-intro { font-size:12px; } }
+@media (max-width:700px) {
+  .container { padding:12px; }
+  td, th { padding:6px 4px; font-size:9px; }
+  .header h1 { font-size:18px; }
+  .derby-intro { font-size:12px; }
+  .banner-ganadores .ganadores-grid { grid-template-columns:1fr; }
+  .salon-fama-grid { grid-template-columns:1fr; }
+  .banner-ganadores h2 { font-size:16px; }
+}
 </style>
 </head>
 <body>
@@ -118,6 +394,27 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
     <strong>🎯 ¿Cómo funciona?</strong> Antes de la gran final, <strong>Sibarita Sport Club</strong> presenta el <strong>Derby de los Ases Femenino</strong>, una competencia de pruebas extremas de arrime y boche.
     De cada equipo, se publican los <strong>3 mejores</strong> según estadísticas. Para garantizar la justicia, <strong>todas deben tener al menos 30 intentos</strong> (el 1er lugar requiere 50).
     <strong>Solo los 2 primeros</strong> (<span class="badge-derby">🏅 Convocados</span>) participan en el Derby. El tercero (<span class="badge-reserva">📋 Reserva</span>) se incluye como reconocimiento y suplente.
+  </div>
+
+  <!-- ===== BANNER GANADORES (clicable) ===== -->
+  <div class="banner-ganadores" onclick="abrirModalGanador('arrime')">
+    <h2>🏆 Ganadores del Derby 2026 🏆</h2>
+    <div class="ganadores-grid">
+      <div class="ganador-card" onclick="event.stopPropagation(); abrirModalGanador('arrime')">
+        <div class="icono">🎯</div>
+        <div class="disciplina">Campeona de Arrime</div>
+        <div class="nombre">Yusbelis Chirinos</div>
+        <div class="equipo">Team Frutas</div>
+        <div class="cta">👆 Clic para ver más</div>
+      </div>
+      <div class="ganador-card" onclick="event.stopPropagation(); abrirModalGanador('boche')">
+        <div class="icono">💥</div>
+        <div class="disciplina">Campeona de Boche</div>
+        <div class="nombre">Marisela Linarez</div>
+        <div class="equipo">Las Queen</div>
+        <div class="cta">👆 Clic para ver más</div>
+      </div>
+    </div>
   </div>
 
   <div id="derby-loading" class="loading-box">
@@ -153,10 +450,49 @@ td { padding:8px 6px; border-bottom:1px solid #e9edf2; vertical-align:middle; }
       📋 <strong>Reserva</strong> = Top 3 (reconocimiento y suplencia).
     </div>
 
+    <!-- ===== SALÓN DE LA FAMA ===== -->
+    <div class="bloque-seccion" style="margin-top:35px;">
+      <div class="section-title fama">🏆 Salón de la Fama · Derby 2026</div>
+      <div class="salon-fama-grid">
+        <div class="salon-card" onclick="abrirModalGanador('arrime')">
+          <div class="salon-icono">🎯</div>
+          <div class="salon-disciplina">Arrime</div>
+          <div class="salon-foto">YC</div>
+          <div class="salon-nombre">Yusbelis Chirinos</div>
+          <div class="salon-equipo">Team Frutas</div>
+          <div class="salon-anio">Campeona 2026</div>
+        </div>
+        <div class="salon-card" onclick="abrirModalGanador('boche')">
+          <div class="salon-icono">💥</div>
+          <div class="salon-disciplina">Boche</div>
+          <div class="salon-foto">ML</div>
+          <div class="salon-nombre">Marisela Linarez</div>
+          <div class="salon-equipo">Las Queen</div>
+          <div class="salon-anio">Campeona 2026</div>
+        </div>
+      </div>
+    </div>
+
     <div style="text-align:center;">
       <button class="btn-pdf" id="btn-pdf">
         Descargar PDF
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL GANADOR ===== -->
+<div class="modal-ganador" id="modal-ganador">
+  <div class="modal-ganador-content">
+    <button class="modal-ganador-close" onclick="cerrarModalGanador()">✕</button>
+    <div class="modal-ganador-trofeo">🏆</div>
+    <div class="modal-ganador-titulo">Ganadora del Derby 2026</div>
+    <div class="modal-ganador-disciplina" id="modal-disciplina">🎯 ARRIME</div>
+    <div class="modal-ganador-foto" id="modal-foto">YC</div>
+    <div class="modal-ganador-nombre" id="modal-nombre">Yusbelis Chirinos</div>
+    <div class="modal-ganador-equipo" id="modal-equipo">Team Frutas</div>
+    <div class="modal-ganador-mensaje" id="modal-mensaje">
+      ¡Felicitaciones por tan merecido triunfo! Tu dedicación y talento brillaron en la cancha.
     </div>
   </div>
 </div>
@@ -185,20 +521,75 @@ const TEAMS = [
   {n:"Team Frutas", c:"Femenino", g:"G2", p:["Yusbelis Chirinos","Luz Maria Paez","María Gaona","Gehiliz Rodríguez","Esmeralda Mercado","María Delgado","María Elcy Noriega","Diana Oropeza","Yenny Yamilet Vargas Sira"]}
 ];
 
-// Reglas de intentos (ahora más flexibles para no dejar vacíos)
-const MIN_1ER = 50; // Para el 1er lugar
-const MIN_2DO = 20; // Bajamos a 20 para el 2do lugar
-const MIN_3ER = 20; // Bajamos a 20 para el 3er lugar
+// ==================== GANADORES DEL DERBY 2026 ====================
+const GANADORES_DERBY = {
+  arrime: {
+    nombre: "Yusbelis Chirinos",
+    equipo: "Team Frutas",
+    iniciales: "YC",
+    icono: "🎯",
+    disciplina: "ARRIME",
+    mensaje: "¡Felicitaciones por tan merecido triunfo en el arrime! Tu precisión y dedicación brillaron en la cancha. Eres un orgullo para Team Frutas y para todo el Sibarita Sport Club."
+  },
+  boche: {
+    nombre: "Marisela Linarez",
+    equipo: "Las Queen",
+    iniciales: "ML",
+    icono: "💥",
+    disciplina: "BOCHE",
+    mensaje: "¡Felicitaciones por coronarte campeona de boche! Tu potencia y técnica fueron invencibles. Las Queen y todo el Sibarita Sport Club celebran contigo este logro."
+  }
+};
+
+// Reglas de intentos
+const MIN_1ER = 50;
+const MIN_2DO = 20;
+const MIN_3ER = 20;
 let STATS = {};
 let DATOS_PDF = { arr: [], boc: [] };
 
-// ... (función acumularStats se queda igual) ...
+// ==================== MODAL GANADOR ====================
+window.abrirModalGanador = function(disciplina) {
+  const g = GANADORES_DERBY[disciplina];
+  if (!g) return;
+  document.getElementById('modal-disciplina').textContent = g.icono + ' ' + g.disciplina;
+  document.getElementById('modal-foto').textContent = g.iniciales;
+  document.getElementById('modal-nombre').textContent = g.nombre;
+  document.getElementById('modal-equipo').textContent = g.equipo;
+  document.getElementById('modal-mensaje').textContent = g.mensaje;
+  document.getElementById('modal-ganador').classList.add('on');
+};
 
-// NUEVA LÓGICA: Garantiza que siempre haya 2 CONV si el equipo tiene al menos 2 jugadoras con datos
+window.cerrarModalGanador = function() {
+  document.getElementById('modal-ganador').classList.remove('on');
+};
+
+// Cerrar modal al hacer clic fuera
+document.getElementById('modal-ganador').addEventListener('click', function(e) {
+  if (e.target === this) cerrarModalGanador();
+});
+
+// ==================== FUNCIONES DE ESTADÍSTICAS ====================
+function acumularStats(porPartido) {
+  const acum = {};
+  Object.keys(porPartido).forEach(idPartido => {
+    const partido = porPartido[idPartido];
+    if (!partido.jugadores) return;
+    Object.keys(partido.jugadores).forEach(jugador => {
+      const s = partido.jugadores[jugador];
+      if (!acum[jugador]) acum[jugador] = { arr_b: 0, total_arr: 0, boc_b: 0, total_boc: 0 };
+      acum[jugador].arr_b += s.arr_b || 0;
+      acum[jugador].total_arr += s.total_arr || 0;
+      acum[jugador].boc_b += s.boc_b || 0;
+      acum[jugador].total_boc += s.total_boc || 0;
+    });
+  });
+  return acum;
+}
+
 function top3(lista, campoPct, campoTotal) {
   const conDatos = lista.filter(j => j[campoTotal] > 0);
   
-  // Ordenar a TODOS por porcentaje descendente (desempate por intentos)
   conDatos.sort((a,b) => {
     if (b[campoPct] !== a[campoPct]) return b[campoPct] - a[campoPct];
     return b[campoTotal] - a[campoTotal];
@@ -207,28 +598,22 @@ function top3(lista, campoPct, campoTotal) {
   let elegidos = [];
   let usados = new Set();
 
-  // 1er Mejor: Buscamos al mejor con >= 50
   let p1 = conDatos.find(j => j[campoTotal] >= MIN_1ER);
   if (p1) {
     elegidos.push(p1);
     usados.add(p1);
   } else {
-    // Si no hay nadie con 50, tomamos al mejor que haya (aunque sea con pocos intentos)
-    // Pero solo si tiene al menos 1 intento (ya filtrado en conDatos)
     if (conDatos.length > 0 && !usados.has(conDatos[0])) {
       elegidos.push(conDatos[0]);
       usados.add(conDatos[0]);
     }
   }
 
-  // 2do Mejor: Buscamos al siguiente con >= 20
   let p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_2DO);
   if (!p2) {
-    // Si no hay con 20, buscamos al siguiente con >= 50 (por si acaso)
     p2 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_1ER);
   }
   if (!p2) {
-    // Si aún no hay, tomamos al siguiente mejor que quede (sin importar intentos)
     p2 = conDatos.find(j => !usados.has(j));
   }
   if (p2) {
@@ -236,10 +621,8 @@ function top3(lista, campoPct, campoTotal) {
     usados.add(p2);
   }
 
-  // 3er Mejor (Reserva): Buscamos al siguiente con >= 20
   let p3 = conDatos.find(j => !usados.has(j) && j[campoTotal] >= MIN_3ER);
   if (!p3) {
-    // Si no hay con 20, tomamos al siguiente que quede (sin importar intentos)
     p3 = conDatos.find(j => !usados.has(j));
   }
   if (p3) {
@@ -247,12 +630,11 @@ function top3(lista, campoPct, campoTotal) {
     usados.add(p3);
   }
 
-  // Rellenar con null si faltan (ej. equipo con menos de 3 jugadoras)
   while (elegidos.length < 3) elegidos.push(null);
   
   return elegidos;
 }
-// FILTRO DE SEGURIDAD
+
 function agruparPorEquipo() {
   const porEquipo = {};
   const jugadoresValidos = new Set();
@@ -284,6 +666,12 @@ function agruparPorEquipo() {
   });
   
   return porEquipo;
+}
+
+function esGanadoraDerby(equipo, jugadora, disciplina) {
+  const g = GANADORES_DERBY[disciplina];
+  if (!g) return false;
+  return g.equipo === equipo && g.nombre === jugadora;
 }
 
 function renderTabla(disciplina) {
@@ -322,13 +710,20 @@ function renderTabla(disciplina) {
       const clase = esConv ? 'convocado' : 'reserva';
       const tag = esConv ? 'CONV' : 'RES';
       
-      filaPDF['c'+(i+1)] = `${tag} ${j.jugadora} ${pct}% (${j[cB]}/${j[cT]})`;
+      // ¿Es ganadora del derby en esta disciplina?
+      const esGanadora = esGanadoraDerby(t.n, j.jugadora, disciplina);
+      const badgeGanador = esGanadora 
+        ? `<span class="tag tag-ganador" onclick="event.stopPropagation(); abrirModalGanador('${disciplina}')" style="cursor:pointer;">🏆 GANADORA</span>` 
+        : '';
       
-      return `<td class="${clase}">
+      filaPDF['c'+(i+1)] = `${tag} ${j.jugadora} ${pct}% (${j[cB]}/${j[cT]})${esGanadora ? ' 🏆 GANADORA' : ''}`;
+      
+      return `<td class="${clase}" ${esGanadora ? 'style="background:linear-gradient(90deg,#fef3c7,#fde68a) !important;"' : ''}>
         <span class="tag ${esConv ? 'tag-derby' : 'tag-reserva'}">${tag}</span> 
         <span class="jugador">${j.jugadora}</span>
         <span class="porcentaje">${pct}%</span>
         <span style="font-size:9px;color:#94a3b8;">(${j[cB]}/${j[cT]})</span>
+        ${badgeGanador}
       </td>`;
     }).join('');
 
@@ -415,6 +810,22 @@ document.getElementById('btn-pdf').addEventListener('click', function() {
   doc.text(introText, 14, yPos);
   yPos += (introText.length * 4) + 4;
 
+  // Ganadores
+  doc.setFillColor(250, 204, 21);
+  doc.rect(14, yPos, pageWidth - 28, 10, 'F');
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(11);
+  doc.setFont(undefined, 'bold');
+  doc.text('🏆 GANADORAS DEL DERBY 2026', 16, yPos + 7);
+  yPos += 14;
+  
+  doc.setFontSize(9);
+  doc.setFont(undefined, 'normal');
+  doc.text('ARRIME: Yusbelis Chirinos (Team Frutas)', 18, yPos);
+  yPos += 5;
+  doc.text('BOCHE: Marisela Linarez (Las Queen)', 18, yPos);
+  yPos += 10;
+
   const dibujarTabla = (titulo, datos, colorHeader) => {
     if (yPos > 170) { doc.addPage(); yPos = 15; }
 
@@ -450,6 +861,11 @@ document.getElementById('btn-pdf').addEventListener('click', function() {
             } else if (text.includes('RES')) {
               data.cell.styles.fillColor = [254, 252, 232];
               data.cell.styles.textColor = [113, 63, 18];
+            }
+            if (text.includes('🏆 GANADORA')) {
+              data.cell.styles.fillColor = [253, 230, 138];
+              data.cell.styles.textColor = [120, 53, 15];
+              data.cell.style.fontStyle = 'bold';
             }
           }
         }
