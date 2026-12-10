@@ -670,42 +670,24 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
   // ============================================================
 
   // Devuelve los equipos reales de un partido de bracket
+    // Devuelve los equipos reales de un partido de bracket
   function getBracketTeams(match, cat) {
+    // 1. Si el partido ya tiene un resultado guardado, usamos los equipos que se guardaron
     const br = BRACKET[match.id];
     if (br && br.teamA && br.teamB) return { a: br.teamA, b: br.teamB };
 
-    // Cuartos: equipos fijos del array
-    if (match.r === 'QF') {
-      return { a: match.a, b: match.b };
-    }
-
-    // Semis: ganadores de cuartos (por sorteo, aún no emparejados)
-    if (match.r === 'SF') {
-      const qfIds = ['F2-' + cat[0] + '-QF1', 'F2-' + cat[0] + '-QF2', 'F2-' + cat[0] + '-QF3', 'F2-' + cat[0] + '-QF4'];
-      const ganadores = qfIds
-        .map(id => {
-          const q = BRACKET[id];
-          if (!q || q.status !== 'done') return null;
-          return q.scoreA > q.scoreB ? q.teamA : q.teamB;
-        })
-        .filter(Boolean);
-
-      if (ganadores.length < 4) {
-        return { a: 'Ganador QF (sorteo)', b: 'Ganador QF (sorteo)' };
-      }
-      return { a: 'Ganador QF (sorteo)', b: 'Ganador QF (sorteo)' };
-    }
-
-    // Final y 3er lugar: ganadores/perdedores de semis
-    if (match.r === 'FINAL' || match.r === 'THIRD') {
+    // 2. Si el equipo "a" en el código dice "Ganador" o "Perdedor", es una final o 3er lugar
+    if (match.a.includes('Ganador') || match.a.includes('Perdedor')) {
       const sf1 = BRACKET['F2-' + cat[0] + '-SF1'];
       const sf2 = BRACKET['F2-' + cat[0] + '-SF2'];
       const wSF = (s) => s && s.status === 'done' ? (s.scoreA > s.scoreB ? s.teamA : s.teamB) : null;
       const lSF = (s) => s && s.status === 'done' ? (s.scoreA > s.scoreB ? s.teamB : s.teamA) : null;
+      
       if (match.r === 'FINAL') return { a: wSF(sf1) || 'Ganador SF1', b: wSF(sf2) || 'Ganador SF2' };
       if (match.r === 'THIRD') return { a: lSF(sf1) || 'Perdedor SF1', b: lSF(sf2) || 'Perdedor SF2' };
     }
 
+    // 3. Para Cuartos y Semifinales, simplemente usamos los equipos reales que están en MATCHES_BRACKET
     return { a: match.a, b: match.b };
   }
 
