@@ -159,6 +159,11 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
       <button class="fb on" id="btn-bFem" onclick="setF('bCat','Femenino')">👩 Femenino</button>
       <button class="fb" id="btn-bMas" onclick="setF('bCat','Masculino')">👨 Masculino</button>
     </div>
+    <div style="text-align:center; margin-bottom:12px;">
+      <button onclick="actualizarClasificados()" style="background:linear-gradient(135deg,#95a5a6,#bdc3c7); color:#000; border:none; padding:10px 20px; border-radius:20px; font-weight:bold; font-size:12px; cursor:pointer; width:100%; box-shadow:0 4px 10px rgba(189,195,199,0.3);">
+        🔄 Actualizar Clasificados
+      </button>
+    </div>
     <div class="bracket-container" id="bracket-container"></div>
   </div>
 
@@ -180,7 +185,7 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDXIPkeLn5oVn_q-NO1Xm7tc9E6MPfU-cU",
@@ -247,18 +252,19 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
 
   // ============================================================
   // ELIMINATORIAS COPA DE PLATA (SIN TERCER LUGAR)
-  // Semis: 1° vs 4° y 2° vs 3° (se llenan dinámicamente desde la tabla)
+  // Semifinales: Sábado 6:00pm (todos) | Finales: Sábado 8:00pm
+  // Placeholders hasta que se ejecute "Actualizar Clasificados"
   // ============================================================
   const MATCHES_BRACKET = {
     Femenino: [
-      { id: "PL-F-SF1", c: "Femenino", r: "SF", a: "1° Lugar", b: "4° Lugar", d: "Por definir", h: "", f: "" },
-      { id: "PL-F-SF2", c: "Femenino", r: "SF", a: "2° Lugar", b: "3° Lugar", d: "Por definir", h: "", f: "" },
-      { id: "PL-F-FINAL", c: "Femenino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Por definir", h: "", f: "" }
+      { id: "PL-F-SF1", c: "Femenino", r: "SF", a: "1° Lugar", b: "4° Lugar", d: "Sábado", h: "6:00pm", f: "Por definir" },
+      { id: "PL-F-SF2", c: "Femenino", r: "SF", a: "2° Lugar", b: "3° Lugar", d: "Sábado", h: "6:00pm", f: "Por definir" },
+      { id: "PL-F-FINAL", c: "Femenino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Sábado", h: "8:00pm", f: "Por definir" }
     ],
     Masculino: [
-      { id: "PL-M-SF1", c: "Masculino", r: "SF", a: "1° Lugar", b: "4° Lugar", d: "Por definir", h: "", f: "" },
-      { id: "PL-M-SF2", c: "Masculino", r: "SF", a: "2° Lugar", b: "3° Lugar", d: "Por definir", h: "", f: "" },
-      { id: "PL-M-FINAL", c: "Masculino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Por definir", h: "", f: "" }
+      { id: "PL-M-SF1", c: "Masculino", r: "SF", a: "1° Lugar", b: "4° Lugar", d: "Sábado", h: "6:00pm", f: "Por definir" },
+      { id: "PL-M-SF2", c: "Masculino", r: "SF", a: "2° Lugar", b: "3° Lugar", d: "Sábado", h: "6:00pm", f: "Por definir" },
+      { id: "PL-M-FINAL", c: "Masculino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Sábado", h: "8:00pm", f: "Por definir" }
     ]
   };
 
@@ -411,19 +417,9 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
   }
 
   // ===== BRACKET DINÁMICO =====
-  function getClasificados(cat) {
-    return calcTabla(cat).slice(0, 4).map(t => t.n);
-  }
-
   function getBracketTeams(match, cat) {
     const br = BRACKET[match.id];
     if (br && br.teamA && br.teamB) return { a: br.teamA, b: br.teamB };
-
-    if (match.r === 'SF') {
-      const cl = getClasificados(cat);
-      if (match.a.includes('1°')) return { a: cl[0] || '1° Lugar', b: cl[3] || '4° Lugar' };
-      if (match.a.includes('2°')) return { a: cl[1] || '2° Lugar', b: cl[2] || '3° Lugar' };
-    }
 
     if (match.r === 'FINAL') {
       const sf1 = BRACKET['PL-' + cat[0] + '-SF1'];
@@ -455,6 +451,10 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
         <span class="name">${teams.b}</span>
         ${done ? `<span class="score">${br.scoreB}</span>` : ''}
       </div>`;
+
+    if (match.d && match.d !== 'Por definir') {
+      html += `<div class="bracket-meta">📅 ${match.d} ${match.h || ''}</div>`;
+    }
 
     if (done) {
       html += `<div class="bracket-meta">✅ Finalizado</div>`;
@@ -505,6 +505,44 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
 
     g('bracket-container').innerHTML = html;
   }
+
+  // ===== ACTUALIZAR CLASIFICADOS =====
+  window.actualizarClasificados = async function() {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+
+    const cat = F.bCat;
+    const clasificados = calcTabla(cat).slice(0, 4).map(t => t.n);
+
+    if (clasificados.length < 4) {
+      alert('⚠️ Aún no hay suficientes equipos con resultados para definir los 4 clasificados.');
+      return;
+    }
+
+    if (!confirm(`¿Actualizar los clasificados de ${cat}?\n\n1° ${clasificados[0]}\n2° ${clasificados[1]}\n3° ${clasificados[2]}\n4° ${clasificados[3]}`)) {
+      return;
+    }
+
+    const bracket = MATCHES_BRACKET[cat];
+    const sf1 = bracket.find(m => m.id === 'PL-' + cat[0] + '-SF1');
+    const sf2 = bracket.find(m => m.id === 'PL-' + cat[0] + '-SF2');
+
+    if (sf1) { sf1.a = clasificados[0]; sf1.b = clasificados[3]; }
+    if (sf2) { sf2.a = clasificados[1]; sf2.b = clasificados[2]; }
+
+    // Guardar en Firebase
+    try {
+      await setDoc(doc(db, "clasificados_plata", cat), {
+        equipos: clasificados,
+        fecha: new Date().toISOString()
+      });
+    } catch (e) {
+      console.warn("No se pudo guardar en Firebase:", e);
+    }
+
+    alert('✅ Clasificados actualizados. Ya puedes ingresar los resultados de las semifinales.');
+    rBrackets();
+  };
 
   // ===== GUARDAR / EDITAR / BORRAR FASE REGULAR =====
   window.guardar = async function(id) {
@@ -591,13 +629,30 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
       snap.forEach(d => {
         const data = d.data();
         if (d.id.startsWith("PL-")) {
-          if (d.id.includes('-SF') || d.id.includes('-FINAL') || d.id.includes('-THIRD')) {
+          if (d.id.includes('-SF') || d.id.includes('-FINAL')) {
             BRACKET[d.id] = data;
           } else {
             R[d.id] = data;
           }
         }
       });
+
+      // Cargar clasificados guardados si existen
+      for (const cat of ['Femenino', 'Masculino']) {
+        try {
+          const docSnap = await getDoc(doc(db, "clasificados_plata", cat));
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (data.equipos && data.equipos.length === 4) {
+              const bracket = MATCHES_BRACKET[cat];
+              const sf1 = bracket.find(m => m.id === 'PL-' + cat[0] + '-SF1');
+              const sf2 = bracket.find(m => m.id === 'PL-' + cat[0] + '-SF2');
+              if (sf1) { sf1.a = data.equipos[0]; sf1.b = data.equipos[3]; }
+              if (sf2) { sf2.a = data.equipos[1]; sf2.b = data.equipos[2]; }
+            }
+          }
+        } catch (e) { console.warn("No se pudo cargar clasificados de " + cat, e); }
+      }
     } catch (e) {
       console.error("Error cargando Firebase:", e);
     }
