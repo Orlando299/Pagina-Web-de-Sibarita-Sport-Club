@@ -11,7 +11,6 @@
 
 <style>
 :root{
-  /* Paleta Plateada / Gris / Azul Acero */
   --primary:#bdc3c7; --primary-dark:#95a5a6; --primary-light:#ecf0f1;
   --bg:#1a1a1a; --bg-grad-1:#2c3e50; --bg-grad-2:#121212;
   --card:#222222; --card-2:#2a2a2a; --border:#7f8c8d55;
@@ -33,31 +32,18 @@ body { background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); 
 .nb span { font-size: 15px; }
 .body { padding: 12px 12px 70px; }
 
-/* ===== BANNER COPA DE PLATA ===== */
 .banner-plata {
   background: linear-gradient(135deg, #2c3e50 0%, #4a5a6a 50%, #95a5a6 100%);
-  border-radius: 15px;
-  padding: 20px;
-  text-align: center;
-  margin-bottom: 20px;
-  border: 2px solid var(--gold);
-  box-shadow: 0 10px 30px rgba(189, 195, 199, 0.2);
+  border-radius: 15px; padding: 20px; text-align: center; margin-bottom: 20px;
+  border: 2px solid var(--gold); box-shadow: 0 10px 30px rgba(189, 195, 199, 0.2);
 }
 .banner-plata h2 { font-size: 22px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); margin-bottom: 5px; letter-spacing: 1px; }
 .banner-plata p { font-size: 11px; color: #e0e0e0; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
 .banner-plata .descripcion {
-  font-size: 12px;
-  color: #ecf0f1;
-  line-height: 1.4;
-  background: rgba(0,0,0,0.2);
-  padding: 10px;
-  border-radius: 8px;
-  font-weight: normal;
-  text-transform: none;
-  font-style: italic;
+  font-size: 12px; color: #ecf0f1; line-height: 1.4; background: rgba(0,0,0,0.2);
+  padding: 10px; border-radius: 8px; font-weight: normal; text-transform: none; font-style: italic;
 }
 
-/* ===== GENERAL ===== */
 .fb { padding: 5px 10px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-weight: bold; cursor: pointer; font-size: 11px; font-family: inherit; }
 .fb.on { background: var(--primary); border-color: var(--primary); color: #000; }
 .frow { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -67,7 +53,6 @@ body { background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); 
 .ibox { font-size: 10px; color: var(--text-muted); padding: 9px; background: var(--card-2); border-radius: 9px; border: 1px solid var(--border); margin-top: 7px; line-height: 1.5; }
 .scr { display: none; } .scr.on { display: block; }
 
-/* ===== PARTIDOS ===== */
 .mc { background: linear-gradient(135deg, var(--card), var(--card-2)); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; }
 .mm { font-size: 10px; color: var(--text-muted); margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 3px; }
 .mteams { display: flex; align-items: center; justify-content: space-between; }
@@ -81,29 +66,38 @@ body { background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); 
 .sinp { width: 46px; height: 34px; background: var(--card-2); border: 1px solid var(--border); border-radius: 7px; color: var(--primary); font-size: 18px; font-weight: bold; text-align: center; font-family: inherit; }
 .srow { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
 
-/* ===== TABLA ===== */
 .sr { display: flex; align-items: center; gap: 6px; padding: 8px 8px; border-radius: 8px; margin-bottom: 4px; background: var(--card-2); border: 1px solid var(--border); position: relative; overflow: hidden; }
 .sr-bg { position: absolute; top: 0; left: 0; height: 100%; background: var(--primary)22; z-index: 0; transition: width 1s ease-in-out; }
 .sr-content { position: relative; z-index: 1; display: flex; align-items: center; width: 100%; gap: 6px; }
 .rb { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; flex-shrink: 0; background: var(--card); color: var(--text-muted); }
+.rb.clasif { background: var(--primary); color: #000; }
 .sv { font-size: 11px; font-weight: bold; color: var(--text); }
-.sh { font-size: 8px; color: var(--primary); font-weight: bold; }
 .scols { display: flex; gap: 4px; }
 .sc { text-align: center; min-width: 22px; }
 
-/* ===== BOTÓN WHATSAPP ===== */
+.bracket-container { display: flex; flex-direction: column; gap: 15px; }
+.bracket-round { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.bracket-round h3 { font-size: 12px; color: var(--primary); text-align: center; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.bracket-match { background: var(--card-2); padding: 8px; border-radius: 6px; margin-bottom: 8px; border: 1px dashed var(--border); }
+.bracket-match.final { border-color: var(--gold); background: rgba(241, 196, 15, 0.08); }
+.bracket-team { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: bold; padding: 3px 0; }
+.bracket-team .name { flex: 1; text-align: left; }
+.bracket-team .score { min-width: 22px; text-align: center; font-size: 14px; color: var(--primary); }
+.bracket-team.winner .name { color: var(--primary); }
+.bracket-team.loser .name { color: var(--text-muted); }
+.bracket-vs { font-size: 9px; color: var(--text-muted); text-align: center; padding: 2px 0; font-weight: bold; }
+.bracket-meta { font-size: 9px; color: var(--text-muted); text-align: center; margin-top: 4px; }
+.bracket-inputs { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
+.bracket-inputs .sinp { width: 38px; height: 30px; font-size: 15px; }
+.bracket-save-btn { width: 100%; margin-top: 6px; padding: 6px; background: var(--primary); border: none; border-radius: 7px; color: #000; font-weight: bold; font-size: 11px; cursor: pointer; font-family: inherit; }
+
 .btn-whatsapp {
-  position: fixed; bottom: 20px; right: 20px;
-  background: #25D366; color: #fff;
-  width: 60px; height: 60px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 30px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.5);
-  text-decoration: none; z-index: 1000;
-  transition: transform 0.3s;
+  position: fixed; bottom: 20px; right: 20px; background: #25D366; color: #fff;
+  width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 30px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.5); text-decoration: none; z-index: 1000; transition: transform 0.3s;
 }
 .btn-whatsapp:hover { transform: scale(1.1); }
 
-/* ===== FOOTER ===== */
 footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.9rem; }
 footer a { color: var(--primary); text-decoration: none; }
 footer .footer-links { margin-top: 15px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 0.85rem; }
@@ -127,6 +121,7 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
   <div class="nav">
     <button class="nb on" onclick="showTab('matches',this)"><span>🎯</span>Partidos</button>
     <button class="nb" onclick="showTab('standings',this)"><span>🏆</span>Tabla</button>
+    <button class="nb" onclick="showTab('brackets',this)"><span>🥇</span>Eliminatorias</button>
   </div>
 </div>
 
@@ -140,7 +135,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     </div>
   </div>
 
-  <!-- ===== PARTIDOS ===== -->
   <div id="s-matches" class="scr on">
     <div class="frow">
       <button class="fb on" id="btn-mFem" onclick="setF('mCat','Femenino')">👩 Femenino</button>
@@ -151,17 +145,23 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     <div id="m-list"></div>
   </div>
 
-  <!-- ===== TABLA ===== -->
   <div id="s-standings" class="scr">
     <div class="frow">
       <button class="fb on" id="btn-sFem" onclick="setF('sCat','Femenino')">👩 Femenino</button>
       <button class="fb" id="btn-sMas" onclick="setF('sCat','Masculino')">👨 Masculino</button>
     </div>
     <div id="st-list"></div>
-    <div class="ibox">📌 Copa de Plata: Competencia para mantener el ritmo y la actividad de todos los equipos.<br>📌 Criterios: Puntos → Rendimiento → Average.</div>
+    <div class="ibox">📌 Copa de Plata: Competencia para mantener el ritmo y la actividad de todos los equipos.<br>📌 Clasifican los 4 primeros a las eliminatorias.<br>📌 Criterios: Puntos → Rendimiento → Average.</div>
   </div>
 
-  <!-- ===== FOOTER ===== -->
+  <div id="s-brackets" class="scr">
+    <div class="frow">
+      <button class="fb on" id="btn-bFem" onclick="setF('bCat','Femenino')">👩 Femenino</button>
+      <button class="fb" id="btn-bMas" onclick="setF('bCat','Masculino')">👨 Masculino</button>
+    </div>
+    <div class="bracket-container" id="bracket-container"></div>
+  </div>
+
   <footer>
     <p><strong>SIBARITA SPORT CLUB</strong><br>Araúre · Portuguesa · Venezuela</p>
     <p style="margin-top: 8px;">Información: Arq. Berly Salazar · 📞 0412-739.65.16 / 0416-628.60.51</p>
@@ -176,12 +176,11 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
 
 </div>
 
-<!-- BOTÓN FLOTANTE WHATSAPP -->
 <a href="https://api.whatsapp.com/send?text=¡Sigue%20la%20Copa%20de%20Plata%20del%20Sibarita%20Sport%20Club!%20https://sibaritasc.com/copa_plata.html" target="_blank" class="btn-whatsapp">📱</a>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDXIPkeLn5oVn_q-NO1Xm7tc9E6MPfU-cU",
@@ -194,9 +193,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  // ============================================================
-  // EQUIPOS DE LA COPA DE PLATA (Los que no clasificaron a Fase 2)
-  // ============================================================
   const EQUIPOS_PLATA = {
     Femenino: [
       "The Dolls", "Matisse Spa", "Condimentos Neidimar", "Sabaneta", 
@@ -207,19 +203,15 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     ]
   };
 
-  // ============================================================
-  // PARTIDOS DE LA COPA DE PLATA (Prefijo PL-)
-  // ============================================================
   const MATCHES_PLATA = [
-    // ===== SEMANA 1 =====
+    // S1
     { id: "PL-M-03", c: "Masculino", g: "PL", w: "PL-S1", a: "Los Parranderos", b: "Ingenieros", d: "20/11/2026", h: "6:00pm", f: "Cancha 3" },
     { id: "PL-F-01", c: "Femenino",  g: "PL", w: "PL-S1", a: "Condimentos Neidimar", b: "Matisse Spa", d: "20/11/2026", h: "8:30pm", f: "Cancha 1" },
     { id: "PL-F-02", c: "Femenino",  g: "PL", w: "PL-S1", a: "Atrevidas", b: "Sabaneta", d: "21/11/2026", h: "6:00pm", f: "Cancha 2" },
     { id: "PL-F-03", c: "Femenino",  g: "PL", w: "PL-S1", a: "Matisse Spa", b: "Taferca", d: "21/11/2026", h: "8:30pm", f: "Cancha 3" },
     { id: "PL-F-04", c: "Femenino",  g: "PL", w: "PL-S1", a: "Saboga", b: "The Dolls", d: "22/11/2026", h: "4:00pm", f: "Cancha 1" },
     { id: "PL-M-04", c: "Masculino", g: "PL", w: "PL-S1", a: "Agroserviportuguesa", b: "Corpoelec 2", d: "22/11/2026", h: "6:00pm", f: "Cancha 2" },
-    
-    // ===== SEMANA 2 =====
+    // S2
     { id: "PL-F-05", c: "Femenino",  g: "PL", w: "PL-S2", a: "The Dolls", b: "Atrevidas", d: "25/11/2026", h: "8:30pm", f: "Cancha 1" },
     { id: "PL-F-06", c: "Femenino",  g: "PL", w: "PL-S2", a: "Taferca", b: "Saboga", d: "25/11/2026", h: "8:30pm", f: "Cancha 2" },
     { id: "PL-F-07", c: "Femenino",  g: "PL", w: "PL-S2", a: "Taferca", b: "Condimentos Neidimar", d: "26/11/2026", h: "6:00pm", f: "Cancha 3" },
@@ -231,13 +223,10 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "PL-M-10", c: "Masculino", g: "PL", w: "PL-S2", a: "Los Parranderos", b: "Agroserviportuguesa", d: "29/11/2026", h: "6:00pm", f: "Cancha 3" },
     { id: "PL-M-13", c: "Masculino", g: "PL", w: "PL-S2", a: "Agroserviportuguesa", b: "Ingenieros", d: "27/12/2026", h: "6:00pm", f: "Cancha 4" },
     { id: "PL-M-14", c: "Masculino", g: "PL", w: "PL-S2", a: "Chumacera", b: "Team Suárez", d: "27/12/2026", h: "8:00pm", f: "Cancha 4" },
-    
-    // ===== SEMANA 3 (Cierre de ronda regular) =====
+    // S3
     { id: "PL-F-11", c: "Femenino",  g: "PL", w: "PL-S3", a: "Saboga", b: "Atrevidas", d: "02/12/2026", h: "8:30pm", f: "Cancha 1" },
     { id: "PL-F-12", c: "Femenino",  g: "PL", w: "PL-S3", a: "Atrevidas", b: "Taferca", d: "03/12/2026", h: "8:30pm", f: "Cancha 3" },
     { id: "PL-F-13", c: "Femenino",  g: "PL", w: "PL-S3", a: "Sabaneta", b: "Taferca", d: "21/12/2026", h: "8:30pm", f: "Cancha 4" },
-
-    // Partidos Masculinos Faltantes (02 al 04 de Dic)
     { id: "PL-M-15", c: "Masculino", g: "PL", w: "PL-S3", a: "Agroserviportuguesa", b: "Chumacera", d: "02/12/2026", h: "6:00pm", f: "Cancha 4" },
     { id: "PL-M-16", c: "Masculino", g: "PL", w: "PL-S3", a: "Agroserviportuguesa", b: "Team Suárez", d: "02/12/2026", h: "8:00pm", f: "Cancha 4" },
     { id: "PL-M-17", c: "Masculino", g: "PL", w: "PL-S3", a: "Corpoelec 2", b: "Chumacera", d: "03/12/2026", h: "6:00pm", f: "Cancha 4" },
@@ -246,8 +235,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "PL-M-20", c: "Masculino", g: "PL", w: "PL-S3", a: "Ingenieros", b: "Team Suárez", d: "04/12/2026", h: "8:00pm", f: "Cancha 4" },
     { id: "PL-M-21", c: "Masculino", g: "PL", w: "PL-S3", a: "Los Parranderos", b: "Team Suárez", d: "04/12/2026", h: "6:00pm", f: "Cancha 3" },
     { id: "PL-M-22", c: "Masculino", g: "PL", w: "PL-S3", a: "Los Parranderos", b: "Corpoelec 2", d: "04/12/2026", h: "8:00pm", f: "Cancha 3" },
-
-    // Partidos Femeninos Faltantes (05 al 07 de Dic)
     { id: "PL-F-14", c: "Femenino",  g: "PL", w: "PL-S3", a: "The Dolls", b: "Taferca", d: "05/12/2026", h: "6:00pm", f: "Cancha 1" },
     { id: "PL-F-15", c: "Femenino",  g: "PL", w: "PL-S3", a: "Sabaneta", b: "Saboga", d: "05/12/2026", h: "8:00pm", f: "Cancha 1" },
     { id: "PL-F-16", c: "Femenino",  g: "PL", w: "PL-S3", a: "Condimentos Neidimar", b: "Atrevidas", d: "06/12/2026", h: "4:00pm", f: "Cancha 2" },
@@ -258,8 +245,26 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     { id: "PL-F-21", c: "Femenino",  g: "PL", w: "PL-S3", a: "Taferca", b: "Saboga", d: "07/12/2026", h: "8:00pm", f: "Cancha 2" }
   ];
 
-  let R = {}; 
-  window.F = { mCat: 'Femenino', sCat: 'Femenino', mWk: 'Todas' };
+  // ============================================================
+  // ELIMINATORIAS COPA DE PLATA (SIN TERCER LUGAR)
+  // Semis: 1° vs 4° y 2° vs 3° (se llenan dinámicamente desde la tabla)
+  // ============================================================
+  const MATCHES_BRACKET = {
+    Femenino: [
+      { id: "PL-F-SF1", c: "Femenino", r: "SF", a: "1° Lugar", b: "4° Lugar", d: "Por definir", h: "", f: "" },
+      { id: "PL-F-SF2", c: "Femenino", r: "SF", a: "2° Lugar", b: "3° Lugar", d: "Por definir", h: "", f: "" },
+      { id: "PL-F-FINAL", c: "Femenino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Por definir", h: "", f: "" }
+    ],
+    Masculino: [
+      { id: "PL-M-SF1", c: "Masculino", r: "SF", a: "1° Lugar", b: "4° Lugar", d: "Por definir", h: "", f: "" },
+      { id: "PL-M-SF2", c: "Masculino", r: "SF", a: "2° Lugar", b: "3° Lugar", d: "Por definir", h: "", f: "" },
+      { id: "PL-M-FINAL", c: "Masculino", r: "FINAL", a: "Ganador SF1", b: "Ganador SF2", d: "Por definir", h: "", f: "" }
+    ]
+  };
+
+  let R = {};
+  let BRACKET = {};
+  window.F = { mCat: 'Femenino', sCat: 'Femenino', bCat: 'Femenino', mWk: 'Todas' };
   const CLAVE_ADMIN = 'sibarita2026';
 
   function g(id) { return document.getElementById(id); }
@@ -271,13 +276,15 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     if (btn) btn.classList.add('on');
     if (id === 'matches') rM();
     if (id === 'standings') rSt();
+    if (id === 'brackets') rBrackets();
   }
 
   window.setF = function(k, v) {
     F[k] = v;
-    const maps = { 
+    const maps = {
       mCat: { Femenino: 'btn-mFem', Masculino: 'btn-mMas' },
-      sCat: { Femenino: 'btn-sFem', Masculino: 'btn-sMas' }
+      sCat: { Femenino: 'btn-sFem', Masculino: 'btn-sMas' },
+      bCat: { Femenino: 'btn-bFem', Masculino: 'btn-bMas' }
     };
     if (maps[k]) {
       Object.keys(maps[k]).forEach(val => {
@@ -287,9 +294,10 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     }
     if (k[0] === 'm') rM();
     if (k[0] === 's') rSt();
+    if (k[0] === 'b') rBrackets();
   }
 
-  // --- PARTIDOS ---
+  // ===== PARTIDOS FASE REGULAR =====
   function rM() {
     const weeksEl = g('m-weeks');
     const cntEl = g('m-cnt');
@@ -319,7 +327,12 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
       if (done) {
         inner = `<div style="display:flex;align-items:center;gap:5px;justify-content:center;">
           <span class="ss ${wA?'':'l'}">${r.scoreA}</span><span class="sep">—</span><span class="ss ${wB?'':'l'}">${r.scoreB}</span>
-        </div><div style="text-align:center;margin-top:4px;"><span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓ Final</span></div>`;
+        </div>
+        <div style="text-align:center;margin-top:4px;">
+          <span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓ Final</span>
+          <button onclick="editarResultado('${m.id}')" style="background:transparent;border:none;color:var(--primary);font-size:12px;cursor:pointer;margin-left:5px;" title="Editar">✏️</button>
+          <button onclick="borrarResultado('${m.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;margin-left:2px;">✕</button>
+        </div>`;
       } else {
         inner = `<div class="srow">
             <input class="sinp" id="sA${m.id}" type="number" min="0" max="20" placeholder="0">
@@ -340,13 +353,13 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     }).join('');
   }
 
-  // --- TABLA ---
-  function rSt() {
-    const equipos = EQUIPOS_PLATA[F.sCat];
+  // ===== TABLA =====
+  function calcTabla(cat) {
+    const equipos = EQUIPOS_PLATA[cat];
     const tb = {};
     equipos.forEach(eq => tb[eq] = { n: eq, pj: 0, pg: 0, pp: 0, tf: 0, tc: 0, pts: 0 });
-    
-    MATCHES_PLATA.filter(m => m.c === F.sCat).forEach(m => {
+
+    MATCHES_PLATA.filter(m => m.c === cat).forEach(m => {
       const r = R[m.id];
       if (!r || r.status !== 'done') return;
       if (tb[m.a]) {
@@ -359,7 +372,7 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
       }
     });
 
-    const sorted = Object.values(tb).sort((a, b) => {
+    return Object.values(tb).sort((a, b) => {
       if (b.pts !== a.pts) return b.pts - a.pts;
       const rendA = a.pj ? a.pg / a.pj : 0;
       const rendB = b.pj ? b.pg / b.pj : 0;
@@ -368,7 +381,10 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
       const avgB = b.pj ? (b.tf - b.tc) / b.pj : 0;
       return avgB - avgA;
     });
+  }
 
+  function rSt() {
+    const sorted = calcTabla(F.sCat);
     let html = `<div class="lbl">🥈 TABLA DE POSICIONES — ${F.sCat}</div>`;
     html += `<div class="card" style="display:flex;gap:5px;padding:6px 8px;font-size:8px;color:var(--primary);">
       <div style="width:20px"></div><div style="flex:1;">EQUIPO</div>
@@ -376,12 +392,13 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     </div>`;
 
     html += sorted.map((t, i) => {
-      const maxPts = 21; 
+      const maxPts = 21;
       const barWidth = Math.min((t.pts / maxPts) * 100, 100);
+      const clasif = i < 4 ? ' clasif' : '';
       return `<div class="sr">
         <div class="sr-bg" style="width: ${barWidth}%;"></div>
         <div class="sr-content">
-          <div class="rb">${i + 1}</div>
+          <div class="rb${clasif}">${i + 1}</div>
           <div style="flex: 1; font-size: 11px; font-weight: 600; color: var(--text); text-align: left; margin-left:4px;">${t.n}</div>
           <div class="scols">
             ${[t.pj, t.pg, t.pp, t.tf, t.tc, (t.tf - t.tc), t.pts].map(v => `<div class="sc"><div class="sv" style="font-size:10px;">${v}</div></div>`).join('')}
@@ -393,7 +410,103 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     g('st-list').innerHTML = html;
   }
 
-  // --- GUARDAR RESULTADO ---
+  // ===== BRACKET DINÁMICO =====
+  function getClasificados(cat) {
+    return calcTabla(cat).slice(0, 4).map(t => t.n);
+  }
+
+  function getBracketTeams(match, cat) {
+    const br = BRACKET[match.id];
+    if (br && br.teamA && br.teamB) return { a: br.teamA, b: br.teamB };
+
+    if (match.r === 'SF') {
+      const cl = getClasificados(cat);
+      if (match.a.includes('1°')) return { a: cl[0] || '1° Lugar', b: cl[3] || '4° Lugar' };
+      if (match.a.includes('2°')) return { a: cl[1] || '2° Lugar', b: cl[2] || '3° Lugar' };
+    }
+
+    if (match.r === 'FINAL') {
+      const sf1 = BRACKET['PL-' + cat[0] + '-SF1'];
+      const sf2 = BRACKET['PL-' + cat[0] + '-SF2'];
+      const wSF = (s) => s && s.status === 'done' ? (s.scoreA > s.scoreB ? s.teamA : s.teamB) : null;
+      return { a: wSF(sf1) || 'Ganador SF1', b: wSF(sf2) || 'Ganador SF2' };
+    }
+
+    return { a: match.a, b: match.b };
+  }
+
+  function renderBracketMatch(match, cat) {
+    const teams = getBracketTeams(match, cat);
+    const br = BRACKET[match.id];
+    const done = br && br.status === 'done';
+    const wA = done && br.scoreA > br.scoreB;
+    const wB = done && br.scoreB > br.scoreA;
+
+    const esPlaceholder = (t) => !t || t.includes('Lugar') || t.includes('Ganador') || t.includes('Perdedor') || t === '?';
+    const canPlay = !esPlaceholder(teams.a) && !esPlaceholder(teams.b);
+
+    let html = `<div class="bracket-match ${match.r === 'FINAL' ? 'final' : ''}">
+      <div class="bracket-team ${wA ? 'winner' : done ? 'loser' : ''}">
+        <span class="name">${teams.a}</span>
+        ${done ? `<span class="score">${br.scoreA}</span>` : ''}
+      </div>
+      <div class="bracket-vs">VS</div>
+      <div class="bracket-team ${wB ? 'winner' : done ? 'loser' : ''}">
+        <span class="name">${teams.b}</span>
+        ${done ? `<span class="score">${br.scoreB}</span>` : ''}
+      </div>`;
+
+    if (done) {
+      html += `<div class="bracket-meta">✅ Finalizado</div>`;
+      html += `<div style="text-align:center;margin-top:4px;">
+        <button onclick="editarBracket('${match.id}')" style="background:transparent;border:none;color:var(--primary);font-size:11px;cursor:pointer;">✏️</button>
+        <button onclick="borrarBracket('${match.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;">✕</button>
+      </div>`;
+    } else if (canPlay) {
+      html += `<div class="bracket-inputs">
+        <input class="sinp" id="bA${match.id}" type="number" min="0" max="20" placeholder="0">
+        <span class="sep">—</span>
+        <input class="sinp" id="bB${match.id}" type="number" min="0" max="20" placeholder="0">
+      </div>
+      <button class="bracket-save-btn" onclick="guardarBracket('${match.id}')">💾 Guardar</button>`;
+    } else {
+      html += `<div class="bracket-meta">⏳ Pendiente de clasificados</div>`;
+    }
+
+    html += `</div>`;
+    return html;
+  }
+
+  function rBrackets() {
+    const cat = F.bCat;
+    const matches = MATCHES_BRACKET[cat];
+    const byRound = { SF: [], FINAL: [] };
+    matches.forEach(m => byRound[m.r].push(m));
+
+    let html = '';
+    html += `<div class="bracket-round">
+      <h3>🟢 Semifinales</h3>
+      ${byRound.SF.map(m => renderBracketMatch(m, cat)).join('')}
+    </div>`;
+    html += `<div class="bracket-round">
+      <h3>🥇 Gran Final</h3>
+      ${byRound.FINAL.map(m => renderBracketMatch(m, cat)).join('')}
+    </div>`;
+
+    const finalMatch = BRACKET['PL-' + cat[0] + '-FINAL'];
+    if (finalMatch && finalMatch.status === 'done') {
+      const champion = finalMatch.scoreA > finalMatch.scoreB ? finalMatch.teamA : finalMatch.teamB;
+      html = `<div style="background:linear-gradient(135deg,#bdc3c7,#95a5a6); color:#000; padding:16px; border-radius:12px; text-align:center; margin-bottom:15px; box-shadow:0 6px 20px rgba(189,195,199,0.4);">
+        <div style="font-size:28px;">🥈🏆</div>
+        <div style="font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:1px;">Campeón Copa de Plata ${cat}</div>
+        <div style="font-size:18px; font-weight:900; margin-top:4px;">${champion}</div>
+      </div>` + html;
+    }
+
+    g('bracket-container').innerHTML = html;
+  }
+
+  // ===== GUARDAR / EDITAR / BORRAR FASE REGULAR =====
   window.guardar = async function(id) {
     const pass = prompt('🔐 Contraseña de organizador:');
     if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
@@ -409,14 +522,80 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     rM(); rSt();
   };
 
-  // --- INICIALIZACIÓN ---
+  window.editarResultado = function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    delete R[id];
+    rM();
+  };
+
+  window.borrarResultado = async function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    if (!confirm('¿Borrar este resultado?')) return;
+    delete R[id];
+    try {
+      await deleteDoc(doc(db, "resultados", String(id)));
+      alert('✅ Borrado');
+    } catch (e) { alert('⚠️ Borrado local'); }
+    rM();
+  };
+
+  // ===== GUARDAR / EDITAR / BORRAR BRACKET =====
+  window.guardarBracket = async function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    const a = parseInt(g('bA' + id)?.value);
+    const b = parseInt(g('bB' + id)?.value);
+    if (isNaN(a) || isNaN(b) || a < 0 || a > 20 || b < 0 || b > 20) { alert('Marcador inválido (0-20)'); return; }
+
+    const cat = F.bCat;
+    const match = MATCHES_BRACKET[cat].find(m => m.id === id);
+    if (!match) return;
+    const teams = getBracketTeams(match, cat);
+
+    BRACKET[id] = { scoreA: a, scoreB: b, status: 'done', teamA: teams.a, teamB: teams.b };
+
+    try {
+      await setDoc(doc(db, "resultados", String(id)), {
+        ...BRACKET[id], torneo: "navidad", categoria: "B", ronda: match.r
+      });
+      alert('✅ Resultado guardado');
+    } catch (e) { console.error(e); alert('⚠️ Guardado local'); }
+    rBrackets();
+  };
+
+  window.editarBracket = function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    delete BRACKET[id];
+    rBrackets();
+  };
+
+  window.borrarBracket = async function(id) {
+    const pass = prompt('🔐 Contraseña de organizador:');
+    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
+    if (!confirm('¿Borrar este resultado?')) return;
+    delete BRACKET[id];
+    try {
+      await deleteDoc(doc(db, "resultados", String(id)));
+      alert('✅ Borrado');
+    } catch (e) { alert('⚠️ Borrado local'); }
+    rBrackets();
+  };
+
+  // ===== INICIALIZACIÓN =====
   async function init() {
     try {
       const snap = await getDocs(collection(db, "resultados"));
       snap.forEach(d => {
         const data = d.data();
         if (d.id.startsWith("PL-")) {
-          R[d.id] = data;
+          if (d.id.includes('-SF') || d.id.includes('-FINAL') || d.id.includes('-THIRD')) {
+            BRACKET[d.id] = data;
+          } else {
+            R[d.id] = data;
+          }
         }
       });
     } catch (e) {
