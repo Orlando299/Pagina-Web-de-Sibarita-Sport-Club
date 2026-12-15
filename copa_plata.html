@@ -433,7 +433,7 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     return { a: match.a, b: match.b };
   }
 
-  function renderBracketMatch(match, cat) {
+    function renderBracketMatch(match, cat) {
     const teams = getBracketTeams(match, cat);
     const br = BRACKET[match.id];
     const done = br && br.status === 'done';
@@ -443,40 +443,42 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     const esPlaceholder = (t) => !t || t.includes('Lugar') || t.includes('Ganador') || t.includes('Perdedor') || t === '?';
     const canPlay = !esPlaceholder(teams.a) && !esPlaceholder(teams.b);
 
-    let html = `<div class="bracket-match ${match.r === 'FINAL' ? 'final' : ''}">
-      <div class="bracket-team ${wA ? 'winner' : done ? 'loser' : ''}">
-        <span class="name">${teams.a}</span>
-        ${done ? `<span class="score">${br.scoreA}</span>` : ''}
-      </div>
-      <div class="bracket-vs">VS</div>
-      <div class="bracket-team ${wB ? 'winner' : done ? 'loser' : ''}">
-        <span class="name">${teams.b}</span>
-        ${done ? `<span class="score">${br.scoreB}</span>` : ''}
-      </div>`;
-
-    if (match.d && match.d !== 'Por definir') {
-      html += `<div class="bracket-meta">📅 ${match.d} ${match.h || ''}</div>`;
-    }
-
+    let inner = '';
     if (done) {
-      html += `<div class="bracket-meta">✅ Finalizado</div>`;
-      html += `<div style="text-align:center;margin-top:4px;">
-        <button onclick="editarBracket('${match.id}')" style="background:transparent;border:none;color:var(--primary);font-size:11px;cursor:pointer;">✏️</button>
-        <button onclick="borrarBracket('${match.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;">✕</button>
+      inner = `<div style="display:flex;align-items:center;gap:5px;justify-content:center;">
+        <span class="ss ${wA?'':'l'}">${br.scoreA}</span><span class="sep">—</span><span class="ss ${wB?'':'l'}">${br.scoreB}</span>
+      </div>
+      <div style="text-align:center;margin-top:4px;">
+        <span class="wtag" style="background:#2ecc7133;color:#2ecc71;">✓ Final</span>
+        <button onclick="editarBracket('${match.id}')" style="background:transparent;border:none;color:var(--primary);font-size:12px;cursor:pointer;margin-left:5px;" title="Editar">✏️</button>
+        <button onclick="borrarBracket('${match.id}')" style="background:transparent;border:none;color:var(--text-muted);font-size:10px;cursor:pointer;margin-left:2px;">✕</button>
       </div>`;
     } else if (canPlay) {
-      html += `<div class="bracket-inputs">
-        <input class="sinp" id="bA${match.id}" type="number" min="0" max="20" placeholder="0">
-        <span class="sep">—</span>
-        <input class="sinp" id="bB${match.id}" type="number" min="0" max="20" placeholder="0">
-      </div>
-      <button class="bracket-save-btn" onclick="guardarBracket('${match.id}')">💾 Guardar</button>`;
+      inner = `<div class="srow">
+          <input class="sinp" id="bA${match.id}" type="number" min="0" max="20" placeholder="0">
+          <span class="sep">—</span>
+          <input class="sinp" id="bB${match.id}" type="number" min="0" max="20" placeholder="0">
+        </div>
+        <button class="sbtn" onclick="guardarBracket('${match.id}')">💾 Guardar</button>`;
     } else {
-      html += `<div class="bracket-meta">⏳ Pendiente de clasificados</div>`;
+      inner = `<div style="text-align:center; padding:8px; color:var(--text-muted); font-size:10px; font-style:italic;">⏳ Pendiente de clasificados</div>`;
     }
 
-    html += `</div>`;
-    return html;
+    const fechaStr = (match.d && match.d !== 'Por definir')
+      ? `📅 ${match.d} ${match.h || ''}${match.f && match.f !== 'Por definir' ? ' · ' + match.f : ''}`
+      : `📅 Por definir`;
+
+    return `<div class="mc" style="${match.r === 'FINAL' ? 'border:1px solid var(--gold);' : ''}">
+      <div class="mm">
+        <span>${fechaStr}</span>
+        <span style="font-size:9px; color:${match.r === 'FINAL' ? 'var(--gold)' : 'var(--primary)'}; font-weight:bold; text-transform:uppercase;">${match.r === 'FINAL' ? '🐖 Final · Marrano en juego' : 'Semifinal'}</span>
+      </div>
+      <div class="mteams">
+        <div class="tn" style="color:${wA?'var(--primary)':''}">${teams.a}</div>
+        <div class="vb">${inner}</div>
+        <div class="tn" style="color:${wB?'var(--primary)':''}">${teams.b}</div>
+      </div>
+    </div>`;
   }
 
   function rBrackets() {
