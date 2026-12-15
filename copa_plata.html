@@ -133,6 +133,12 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     <div class="descripcion">
       Un espacio creado para que los equipos que no avanzaron a la Fase 2 sigan demostrando su talento, se mantengan activos durante el resto del año y luchen por un nuevo título. ¡La competencia no termina aquí!
     </div>
+    <div style="margin-top:14px; padding:12px; background:linear-gradient(135deg,#f1c40f,#d4ac0d); border-radius:10px; border:2px dashed #0f172a; box-shadow:0 0 20px rgba(241,196,15,0.5);">
+      <div style="font-size:10px; font-weight:900; color:#0f172a; text-transform:uppercase; letter-spacing:1.5px;">🏆 Premio Oficial al Campeón</div>
+      <div style="font-size:24px; margin:4px 0;">🐖</div>
+      <div style="font-size:14px; font-weight:900; color:#0f172a;">¡Un Marrano para el Campeón!</div>
+      <div style="font-size:10px; color:#3e2723; font-weight:600;">En ambas categorías (Femenino y Masculino)</div>
+    </div>
   </div>
 
   <div id="s-matches" class="scr on">
@@ -252,8 +258,7 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
 
   // ============================================================
   // ELIMINATORIAS COPA DE PLATA (SIN TERCER LUGAR)
-  // Semifinales: Sábado 6:00pm (todos) | Finales: Sábado 8:00pm
-  // Placeholders hasta que se ejecute "Actualizar Clasificados"
+  // Semifinales: Sábado 6:00pm | Finales: Sábado 8:00pm
   // ============================================================
   const MATCHES_BRACKET = {
     Femenino: [
@@ -303,7 +308,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     if (k[0] === 'b') rBrackets();
   }
 
-  // ===== PARTIDOS FASE REGULAR =====
   function rM() {
     const weeksEl = g('m-weeks');
     const cntEl = g('m-cnt');
@@ -359,7 +363,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     }).join('');
   }
 
-  // ===== TABLA =====
   function calcTabla(cat) {
     const equipos = EQUIPOS_PLATA[cat];
     const tb = {};
@@ -416,7 +419,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     g('st-list').innerHTML = html;
   }
 
-  // ===== BRACKET DINÁMICO =====
   function getBracketTeams(match, cat) {
     const br = BRACKET[match.id];
     if (br && br.teamA && br.teamB) return { a: br.teamA, b: br.teamB };
@@ -488,25 +490,25 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
       <h3>🟢 Semifinales</h3>
       ${byRound.SF.map(m => renderBracketMatch(m, cat)).join('')}
     </div>`;
-    html += `<div class="bracket-round">
-      <h3>🥇 Gran Final</h3>
+    html += `<div class="bracket-round" style="border-color:#f1c40f; background:rgba(241,196,15,0.05);">
+      <h3 style="color:#f1c40f;">🥇 Gran Final · 🐖 En juego: Un Marrano</h3>
       ${byRound.FINAL.map(m => renderBracketMatch(m, cat)).join('')}
     </div>`;
 
     const finalMatch = BRACKET['PL-' + cat[0] + '-FINAL'];
     if (finalMatch && finalMatch.status === 'done') {
       const champion = finalMatch.scoreA > finalMatch.scoreB ? finalMatch.teamA : finalMatch.teamB;
-      html = `<div style="background:linear-gradient(135deg,#bdc3c7,#95a5a6); color:#000; padding:16px; border-radius:12px; text-align:center; margin-bottom:15px; box-shadow:0 6px 20px rgba(189,195,199,0.4);">
-        <div style="font-size:28px;">🥈🏆</div>
-        <div style="font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:1px;">Campeón Copa de Plata ${cat}</div>
-        <div style="font-size:18px; font-weight:900; margin-top:4px;">${champion}</div>
+      html = `<div style="background:linear-gradient(135deg,#f1c40f,#d4ac0d); color:#000; padding:18px; border-radius:12px; text-align:center; margin-bottom:15px; box-shadow:0 6px 25px rgba(241,196,15,0.6); border:3px solid #0f172a;">
+        <div style="font-size:36px;">🏆🐖🏆</div>
+        <div style="font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Campeón Copa de Plata ${cat}</div>
+        <div style="font-size:20px; font-weight:900; margin-top:4px;">${champion}</div>
+        <div style="font-size:12px; font-weight:800; margin-top:6px; background:#0f172a; color:#f1c40f; padding:4px 12px; border-radius:20px; display:inline-block;">🐖 ¡Se lleva su Marrano!</div>
       </div>` + html;
     }
 
     g('bracket-container').innerHTML = html;
   }
 
-  // ===== ACTUALIZAR CLASIFICADOS =====
   window.actualizarClasificados = async function() {
     const pass = prompt('🔐 Contraseña de organizador:');
     if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
@@ -530,7 +532,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     if (sf1) { sf1.a = clasificados[0]; sf1.b = clasificados[3]; }
     if (sf2) { sf2.a = clasificados[1]; sf2.b = clasificados[2]; }
 
-    // Guardar en Firebase
     try {
       await setDoc(doc(db, "clasificados_plata", cat), {
         equipos: clasificados,
@@ -544,7 +545,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     rBrackets();
   };
 
-  // ===== GUARDAR / EDITAR / BORRAR FASE REGULAR =====
   window.guardar = async function(id) {
     const pass = prompt('🔐 Contraseña de organizador:');
     if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
@@ -579,7 +579,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     rM();
   };
 
-  // ===== GUARDAR / EDITAR / BORRAR BRACKET =====
   window.guardarBracket = async function(id) {
     const pass = prompt('🔐 Contraseña de organizador:');
     if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
@@ -622,7 +621,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     rBrackets();
   };
 
-  // ===== INICIALIZACIÓN =====
   async function init() {
     try {
       const snap = await getDocs(collection(db, "resultados"));
@@ -637,7 +635,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
         }
       });
 
-      // Cargar clasificados guardados si existen
       for (const cat of ['Femenino', 'Masculino']) {
         try {
           const docSnap = await getDoc(doc(db, "clasificados_plata", cat));
