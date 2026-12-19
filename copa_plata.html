@@ -512,41 +512,6 @@ footer .instruccion-btn { display: inline-block; padding: 12px 28px; background:
     g('bracket-container').innerHTML = html;
   }
 
-  window.actualizarClasificados = async function() {
-    const pass = prompt('🔐 Contraseña de organizador:');
-    if (pass !== CLAVE_ADMIN) { alert('❌ Incorrecta'); return; }
-
-    const cat = F.bCat;
-    const clasificados = calcTabla(cat).slice(0, 4).map(t => t.n);
-
-    if (clasificados.length < 4) {
-      alert('⚠️ Aún no hay suficientes equipos con resultados para definir los 4 clasificados.');
-      return;
-    }
-
-    if (!confirm(`¿Actualizar los clasificados de ${cat}?\n\n1° ${clasificados[0]}\n2° ${clasificados[1]}\n3° ${clasificados[2]}\n4° ${clasificados[3]}`)) {
-      return;
-    }
-
-    const bracket = MATCHES_BRACKET[cat];
-    const sf1 = bracket.find(m => m.id === 'PL-' + cat[0] + '-SF1');
-    const sf2 = bracket.find(m => m.id === 'PL-' + cat[0] + '-SF2');
-
-    if (sf1) { sf1.a = clasificados[0]; sf1.b = clasificados[3]; }
-    if (sf2) { sf2.a = clasificados[1]; sf2.b = clasificados[2]; }
-
-    try {
-      await setDoc(doc(db, "clasificados_plata", cat), {
-        equipos: clasificados,
-        fecha: new Date().toISOString()
-      });
-    } catch (e) {
-      console.warn("No se pudo guardar en Firebase:", e);
-    }
-
-    alert('✅ Clasificados actualizados. Ya puedes ingresar los resultados de las semifinales.');
-    rBrackets();
-  };
 
   window.guardar = async function(id) {
     const pass = prompt('🔐 Contraseña de organizador:');
